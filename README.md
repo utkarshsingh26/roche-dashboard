@@ -1,4 +1,9 @@
-# emPower+ Roche workforce intelligence demo
+# emPower+ @Mayo Clinic — English / Spanish demo
+
+Use the language selector in the upper-right corner to switch between English and Español. It updates the interface without reloading and stores the preference in local storage when available. Filters, scenario inputs and action selections are retained when switching languages. The local assistant understands common Spanish questions; external AI requests include a `language` field, which the optional Worker must honor. The translation catalog is in `translations.js` and the switch is implemented in `i18n.js`.
+
+Deploy all files and the `assets` folder together to the existing GitHub Pages publishing directory. No build step is required. Mayo Clinic is used as a demonstration label; this is not an official Mayo Clinic product, and the inherited divisions and data are fictional, not a description of its organizational structure. The former Roche geographic image was replaced with an illustrative regional snapshot. No official Mayo Clinic logo is included.
+
 
 Static, synthetic-data demonstration. No build step or third-party dependencies.
 
