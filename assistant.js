@@ -27,6 +27,18 @@
     if(/readiness|index|score|trend|performance/.test(q)) return 'Overall workforce readiness is 89/100, up 3 points compared with the previous month in the demo. The composite includes recovery, resilience, engagement, workload sustainability, workforce stability, safety, innovation, and quality. The chart below the core dashboard offers 30-, 60-, and 90-day synthetic histories.';
     return 'I can answer questions grounded in this dashboard’s synthetic data, but No live workforce database is connected. Try asking about burnout, division readiness, financial exposure, safety, or leadership recommendations.';
   }
+  function englishCommand(q){
+    const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(/^(mostrar|muestra|seleccionar|selecciona|abrir|abre|filtrar|filtra)\b/.test(t)){
+      if(/todas|resumen/.test(t))return 'show all divisions';
+      for(const d of divisions){const n=window.empowerI18n.spanish(d[0]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(t.includes(n))return 'show '+d[0];}
+    }
+    if(/comparar|compara|comparacion|clasificacion/.test(t))return 'compare divisions';
+    if(/escenario|simulador|ahorro|\broi\b/.test(t))return 'scenario savings';
+    if(/historial|tendencia/.test(t))return 'readiness history';
+    return q;
+  }
+  function spanishAnswer(q){const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const rules=[[/hola|ayuda|buenas/,'hello'],[/financ|exposicion|costo|dinero|14.7/,'financial'],[/servicio tecnico|viaje/,'field service'],[/instrument|ingenier|carga de trabajo/,'instrumentation'],[/produccion|manufactur|turno/,'manufacturing'],[/agotamiento|riesgo|alerta/,'burnout'],[/retencion|rotacion|talento/,'retention'],[/seguridad|calidad|incidente/,'safety'],[/sueno|estres|bienestar|recuperacion|salud/,'wellbeing'],[/reconocimiento|incentivo|compromiso/,'engagement'],[/accion|recomen|direccion|liderazgo|mejorar|deberia/,'leadership'],[/preparacion|indice|puntuacion/,'readiness']];for(const [pattern,english] of rules)if(pattern.test(t))return answer(english);return answer(q);}
   // OpenAI-powered demo chatbot. The API key stays in the Cloudflare Worker.
   const WORKER_URL=window.EMPOWER_CONFIG?.workerUrl||''; let activeController=null; let generation=0;
   const chatHistory=[];
@@ -49,11 +61,11 @@
     const controller=new AbortController(); activeController=controller;
     const timeout=setTimeout(()=>controller.abort(),25000);
     try {
-      const local=window.demoAnalytics?.answer(text); if(local || !WORKER_URL){waiting.remove();post('Local demo analysis: '+(local||answer(text)),'bot');return;}
+      const spanish=window.empowerI18n?.language==='es'; const command=spanish?englishCommand(text):text; const local=window.demoAnalytics?.answer(command); if(local || !WORKER_URL){waiting.remove();post('Local demo analysis: '+(local||(spanish?spanishAnswer(text):answer(text))),'bot');return;}
       const response=await fetch(WORKER_URL,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:text,history:chatHistory.slice(-8),context:window.demoAnalytics?.context()}),
+        body:JSON.stringify({message:text,language:window.empowerI18n?.language||'en',history:chatHistory.slice(-8),context:window.demoAnalytics?.context()}),
         signal:controller.signal
       });
       if(requestGeneration!==generation)return; const data=await response.json();
@@ -65,7 +77,7 @@
       if(chatHistory.length>8)chatHistory.splice(0,chatHistory.length-8);
     } catch(error){
       waiting.remove();
-      if(requestGeneration!==generation)return; post('AI service unavailable. Local demo fallback: '+(window.demoAnalytics?.answer(text)||answer(text)),'bot');
+      if(requestGeneration!==generation)return; post('AI service unavailable. Local demo fallback: '+(window.demoAnalytics?.answer(window.empowerI18n?.language==='es'?englishCommand(text):text)||(window.empowerI18n?.language==='es'?spanishAnswer(text):answer(text))),'bot');
     } finally {
       clearTimeout(timeout);
       if(requestGeneration!==generation)return; activeController=null; chatBusy=false;
