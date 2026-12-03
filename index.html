@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="emPower+ Roche North America workforce readiness dashboard demonstration, using synthetic data." />
-<title>emPower+ @Roche N.A. — Workforce Intelligence Dashboard (Demo)</title>
+<meta name="description" content="emPower+ Mayo Clinic workforce readiness dashboard demonstration, using synthetic data." />
+<title>emPower+ @Mayo Clinic — Workforce Intelligence Dashboard (Demo)</title>
 
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="language-control"><label for="languageSelect">Language / Idioma</label><select id="languageSelect" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div>
 <section class="login-screen" id="loginScreen" aria-label="Dashboard demo sign in">
   <form class="login-shell" id="demoLoginForm" autocomplete="off">
-    <div class="login-brand"><span class="blue">emPower</span><span class="plus">+</span> @Roche N.A.</div>
+    <div class="login-brand"><span class="blue">emPower</span><span class="plus">+</span> @Mayo Clinic</div>
     <p class="login-subtitle">Workforce Intelligence &amp; Readiness Command Center</p>
     <h1>Workforce intelligence demo</h1>
-    <p class="login-desc">Explore the Roche Tissue Diagnostics North America demonstration dashboard.</p>
+    <p class="login-desc">Explore the Mayo Clinic demonstration dashboard.</p>
     <p class="login-desc">Explore fictional, aggregated workforce metrics. No account or personal information is required.</p>
     <button class="login-submit" type="submit">Enter demonstration</button>
     <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
@@ -24,21 +25,21 @@
 
 <div class="app">
 <aside class="sidebar">
-  <div class="brand-cell"><svg class="roche-mark" viewBox="0 0 115 60" role="img" aria-label="Roche-style demo logo"><path d="M23 5H94L112 30 94 55H23L3 30Z" fill="none" stroke="#0067c8" stroke-width="2.4"/><text x="58" y="40" font-size="29" font-family="Arial Narrow,Arial" fill="#0067c8" font-weight="bold" text-anchor="middle">Roche</text></svg></div>
+  <div class="brand-cell"><div class="mayo-wordmark" aria-label="Mayo Clinic">MAYO<br>CLINIC</div></div>
   <nav class="nav" id="navigation" aria-label="Dashboard sections"></nav>
-  <div class="sidebar-art"><div class="pitch">Advancing diagnostics.<br>Empowering people.</div><div class="locations">Roche<br>Tissue Diagnostics<br>North America<br><br>Tucson, AZ &nbsp;|&nbsp; Indianapolis<br>Santa Clara &nbsp;|&nbsp; Pleasanton<br>Branchburg &nbsp;|&nbsp; and beyond</div></div>
+  <div class="sidebar-art"><div class="pitch">Advancing healthcare.<br>Empowering people.</div><div class="locations">Mayo Clinic<br>Workforce Health<br>Illustrative demonstration</div></div>
 </aside>
 <div class="main">
-<header class="topbar"><div class="headline"><div><div class="app-title">em<span>Power</span><b>+</b> <span style="color:#072c60;font-size:.75em;letter-spacing:-1px">@Roche N.A.</span></div><div class="app-sub">People. Health. Innovation. A Healthier Workforce for a Brighter Tomorrow.</div></div><div class="title-divider"></div><div><div class="division-title">Tissue Diagnostics</div><div class="division-sub">North America &nbsp;|&nbsp; Workforce Intelligence &amp; Readiness Command Center</div></div></div><div class="top-right"><button class="header-chat-btn" id="headerChatButton" type="button" aria-controls="chatWindow" aria-label="Open emPower assistant">✦ Ask emPower+</button><button class="demo-logout" id="demoLogout" type="button" title="Sign out of demo">Sign out</button><div class="datebox"><span class="calendar">▦</span><span>Aug 12, 2026<br>08:45 AM (MST)</span></div><div class="live"><span class="dot"></span>Demo Data</div><div class="motto">Healthier People<br>Stronger Science<br>Brighter Futures</div></div></header>
+<header class="topbar"><div class="headline"><div><div class="app-title">em<span>Power</span><b>+</b> <span style="color:#072c60;font-size:.75em;letter-spacing:-1px">@Mayo Clinic</span></div><div class="app-sub">People. Health. Innovation. A Healthier Workforce for a Brighter Tomorrow.</div></div><div class="title-divider"></div><div><div class="division-title">Workforce Health</div><div class="division-sub">North America &nbsp;|&nbsp; Workforce Intelligence &amp; Readiness Command Center</div></div></div><div class="top-right"><button class="header-chat-btn" id="headerChatButton" type="button" aria-controls="chatWindow" aria-label="Open emPower assistant">✦ Ask emPower+</button><button class="demo-logout" id="demoLogout" type="button" title="Sign out of demo">Sign out</button><div class="datebox"><span class="calendar">▦</span><span>Aug 12, 2026<br>08:45 AM (MST)</span></div><div class="live"><span class="dot"></span>Demo Data</div><div class="motto">Healthier People<br>Stronger Science<br>Brighter Futures</div></div></header>
 <div class="content">
 <div class="section-banner" id="sectionBanner"><div><strong id="sectionTitle"></strong><p id="sectionDescription"></p></div><button id="backOverview">Back to Executive Overview</button></div>
-<section class="alert" data-group="overview"><div class="warning">⚠</div><div class="alert-content"><div><strong>18%</strong> of Roche Tissue Diagnostics N.A. employees are projected to be at elevated burnout risk within the next 90 days,<br class="alert-break"> representing approximately <span class="amount">$14.7M</span> in productivity, turnover, and quality-related operational exposure.</div><small>Primary drivers: instrumentation engineering workload &nbsp;|&nbsp; product launch pressure &nbsp;|&nbsp; manufacturing overtime &nbsp;|&nbsp; field service travel intensity &nbsp;|&nbsp; manager span-of-control</small></div><button class="outline-btn" onclick="openDetails('insights')">View AI Insights &nbsp; ✨</button></section>
+<section class="alert" data-group="overview"><div class="warning">⚠</div><div class="alert-content"><div><strong>18%</strong> of Mayo Clinic employees are projected to be at elevated burnout risk within the next 90 days,<br class="alert-break"> representing approximately <span class="amount">$14.7M</span> in productivity, turnover, and quality-related operational exposure.</div><small>Primary drivers: instrumentation engineering workload &nbsp;|&nbsp; product launch pressure &nbsp;|&nbsp; manufacturing overtime &nbsp;|&nbsp; field service travel intensity &nbsp;|&nbsp; manager span-of-control</small></div><button class="outline-btn" onclick="openDetails('insights')">View AI Insights &nbsp; ✨</button></section>
 <section class="kpis" id="kpis" data-group="overview"></section>
 <section id="decisionWorkspace" class="decision-workspace" aria-label="Decision workspace"></section>
 <div class="dashboard-grid">
 <section class="panel span4" data-group="workforce"><div class="panel-head"><h2>Workforce Readiness Index</h2><div class="panel-controls"><button title="View index explanation" onclick="openDetails('readiness')">◌</button><button title="View details" onclick="openDetails('readiness')">↗</button></div></div><div class="readiness-body"><div class="gauge-box"><svg class="gauge" viewBox="0 0 180 153" aria-label="Workforce readiness score 89 out of 100"><defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0055e7"/><stop offset=".5" stop-color="#069db0"/><stop offset="1" stop-color="#28cf7a"/></linearGradient></defs><path d="M35 132 A76 76 0 1 1 145 132" fill="none" stroke="#e4f0f7" stroke-width="23" stroke-linecap="round"/><path d="M35 132 A76 76 0 1 1 145 132" fill="none" stroke="url(#gg)" stroke-width="23" stroke-linecap="round" pathLength="100" stroke-dasharray="89 100"/><text class="gauge-number" x="90" y="96" text-anchor="middle">89</text><text class="gauge-suffix" x="90" y="120" text-anchor="middle">/100</text></svg><div class="gauge-bottom">▲ +4</div><div class="gauge-caption">vs. last month</div></div><div class="contrib"><div class="section-mini">Key Contributors</div><div id="contributors"></div></div></div></section>
 <section class="panel span4 division-panel" data-group="division"><div class="panel-head"><h2>Readiness by Division</h2><div class="panel-controls"><button onclick="openDetails('division')" title="About division metrics">◌</button></div></div><table class="division-table"><thead><tr><th>Division</th><th>Readiness</th><th>Readiness Risk</th><th>Burnout Risk</th><th>Turnover Risk</th></tr></thead><tbody id="divisionRows"></tbody></table></section>
-<section class="panel span4" data-group="geography"><div class="panel-head geo-head"><h2>Geographic View – North America</h2><div class="panel-controls"><button onclick="openDetails('geography')">◌</button><button onclick="openDetails('geography')">⛶</button></div></div><div class="geo-tabs"><button class="selected" data-map="readiness">Workforce Readiness</button><button data-map="burnout">Burnout Risk</button></div><div class="map-wrap"><div class="map-badge" id="mapBadge">92</div></div><div class="geo-legend"><span><i class="legend-bullet" style="background:#25aa4a"></i>≥ 85</span><span><i class="legend-bullet" style="background:#f3a51e"></i>70 – 84</span><span><i class="legend-bullet" style="background:#ed454a"></i>&lt; 70</span></div></section>
+<section class="panel span4" data-group="geography"><div class="panel-head geo-head"><h2>Geographic View – North America</h2><div class="panel-controls"><button onclick="openDetails('geography')">◌</button><button onclick="openDetails('geography')">⛶</button></div></div><div class="geo-tabs"><button class="selected" data-map="readiness">Workforce Readiness</button><button data-map="burnout">Burnout Risk</button></div><div class="map-wrap mayo-map"><div class="map-placeholder"><strong>Illustrative regional snapshot</strong><span>North America · Synthetic data</span></div><div class="map-badge" id="mapBadge">92</div></div><div class="geo-legend"><span><i class="legend-bullet" style="background:#25aa4a"></i>≥ 85</span><span><i class="legend-bullet" style="background:#f3a51e"></i>70 – 84</span><span><i class="legend-bullet" style="background:#ed454a"></i>&lt; 70</span></div></section>
 <section class="panel span4" data-group="instrumentation"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♙</div><div class="feature-copy"><h2>Instrumentation Division</h2><p>Workforce Sustainability &amp; Innovation</p></div></div><button class="detail-link" onclick="openDetails('instrumentation')">View Details →</button></div><div class="feature-body"><div class="metrics" id="instrumentMetrics"></div><div class="feature-image instrument-img" role="img" aria-label="Instrumentation equipment illustration"></div></div></section>
 <section class="panel span4" data-group="manufacturing"><div class="panel-head"><div class="feature-head"><div class="feature-icon">⚙</div><div class="feature-copy"><h2>Manufacturing &amp; Operations</h2><p>Operational Performance &amp; Safety</p></div></div><button class="detail-link" onclick="openDetails('manufacturing')">View Details →</button></div><div class="feature-body"><div class="metrics" id="manufacturingMetrics"></div><div class="feature-image lab-img" role="img" aria-label="Synthetic manufacturing and laboratory illustration"></div></div></section>
 <section class="panel span4" data-group="wellbeing"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♡</div><div class="feature-copy"><h2>Employee Health &amp; Wellbeing</h2><p>Population Health Snapshot</p></div></div><button class="detail-link" onclick="openDetails('wellbeing')">View Details →</button></div><div class="feature-body"><div class="metrics" id="wellbeingMetrics"></div><div style="width:49%;min-width:0"><div class="chart-caption">Wellbeing Trend (Last 6 Months)</div><div class="chart-legend"><span>Recovery</span><span>Stress</span><span>Burnout Risk</span></div><svg id="wellbeingChart" class="wellness-chart" viewBox="0 0 230 120" aria-label="Synthetic recovery and stress trend chart"></svg></div></div></section>
@@ -63,7 +64,7 @@
   </article>
 </section>
 </div></div>
-<footer class="footer"><strong>emPower+ @Roche N.A. &nbsp;|&nbsp; Roche Tissue Diagnostics</strong><span class="demo-tag">SYNTHETIC DATA · DEMONSTRATION ONLY</span><span>LifeSpan Digital Health &nbsp;|&nbsp; Concept Demo</span></footer>
+<footer class="footer"><strong>emPower+ @Mayo Clinic &nbsp;|&nbsp; Mayo Clinic</strong><span class="demo-tag">SYNTHETIC DATA · DEMONSTRATION ONLY</span><span>LifeSpan Digital Health &nbsp;|&nbsp; Concept Demo</span></footer>
 </div></div>
 <div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><h2 id="modalTitle"></h2><button class="modal-close" id="modalClose" aria-label="Close details">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
 <script src="dashboard.js"></script>
@@ -83,5 +84,7 @@
 <script src="config.js"></script>
 <script src="analytics.js"></script>
 <script src="assistant.js"></script>
+<script src="translations.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>
