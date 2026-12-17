@@ -1,5 +1,6 @@
 /* emPower+ concept demo for Mayo Clinic Florida. Synthetic data only. */
 :root{
+  --sidebar:200px;
   --navy:#00245c;--ink:#0b2a52;--muted:#52708c;--line:#d5e5f2;--pale:#eef5fb;--blue:#0067d8;
   --high:#c8423b;--high-bg:#fbe6e3;--mod:#b9770f;--mod-bg:#fdf0d6;--low:#1f8a5b;--low-bg:#e1f3ea;
 }
@@ -292,10 +293,10 @@ body[data-section=wellness] .wellness-panel{grid-column:span 4}
 .notice{background:#fff7e6;border:1px solid #f2cc83;border-radius:6px;padding:10px 12px}
 
 /* Assistant */
-.chat-launcher{position:fixed;right:22px;bottom:22px;z-index:65;display:none;align-items:center;gap:9px;padding:13px 17px;border:0;border-radius:28px;background:#0068ce;color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 30px #002d6560}
+.chat-launcher{position:fixed;left:calc(var(--sidebar) + 22px);bottom:22px;z-index:65;display:none;align-items:center;gap:9px;padding:13px 17px;border:0;border-radius:28px;background:#0068ce;color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 30px #002d6560}
 body.demo-authenticated .chat-launcher{display:flex}
 .chat-launcher:hover{background:#0051a5}
-.chat-window{position:fixed;right:22px;bottom:82px;width:min(390px,calc(100vw - 24px));height:min(560px,calc(100vh - 108px));z-index:10000;display:none;flex-direction:column;border:1px solid #c6dded;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 18px 60px #001c4860}
+.chat-window{position:fixed;left:calc(var(--sidebar) + 22px);bottom:82px;width:min(390px,calc(100vw - var(--sidebar) - 34px));height:min(560px,calc(100vh - 108px));z-index:10000;display:none;flex-direction:column;border:1px solid #c6dded;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 18px 60px #001c4860}
 body.demo-authenticated .chat-window.chat-open{display:flex}
 .chat-top{display:flex;align-items:center;gap:10px;padding:14px 15px;background:linear-gradient(100deg,#002d66,#006cc8);color:#fff}
 .chat-avatar{width:33px;height:33px;border-radius:10px;background:#ffffff24;display:grid;place-items:center;font-size:19px}
@@ -327,6 +328,7 @@ html[lang=es] .kpi .label,html[lang=es] .metric-row,html[lang=es] .q-text{overfl
   .heatmap-panel{grid-column:span 12}
 }
 @media(max-width:1100px){
+  :root{--sidebar:62px}
   .sidebar{width:62px;flex-basis:62px}
   .brand-wordmark{font-size:10px;letter-spacing:0}
   .recommendations{grid-template-columns:1fr}
@@ -341,6 +343,7 @@ html[lang=es] .kpi .label,html[lang=es] .metric-row,html[lang=es] .q-text{overfl
 @media(max-width:760px){
   .main{padding:0 10px}
   .topbar,.footer{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+  :root{--sidebar:48px}
   .sidebar{width:48px;flex-basis:48px}
   .title-divider{display:none}
   .app-title{font-size:26px}.division-title{font-size:18px}
