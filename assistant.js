@@ -30,7 +30,7 @@ function command(q){
 /* Informational answers, used offline or when the remote service is unavailable. */
 function answer(q){
   const r=ranked(),org=orgConcern(window.demoAnalytics.population),idx=orgIndex(window.demoAnalytics.population),hist=indexHistory();
-  if(/^(hi|hello|hey|hola|buenas)\b|help|ayuda|what can you|que puedes/.test(q))return L('I can explain where workforce risk is concentrated, how well-being is changing, the pilot plan, privacy controls, retention, operational pressure, and the financial scenario. You can also say "Show Nursing Services" or "Show residents".','Puedo explicar dónde se concentra el riesgo laboral, cómo cambia el bienestar, el plan piloto, los controles de privacidad, la retención, la presión operativa y el escenario financiero. También puede decir "Mostrar Servicios de Enfermería" o "Mostrar residentes".');
+  if(/^(hi|hello|hey|hola|buenas)\b|help|ayuda|what can you|que puedes|^what if|^y si|escenario hipotetico/.test(q))return L('I can explain where workforce risk is concentrated, how well-being is changing, the pilot plan, privacy controls, retention, operational pressure, and the financial scenario. I can also run what-if scenarios with charts, for example "What if Nursing cut overtime by 25%?". You can also say "Show Nursing Services" or "Show residents".','Puedo explicar dónde se concentra el riesgo laboral, cómo cambia el bienestar, el plan piloto, los controles de privacidad, la retención, la presión operativa y el escenario financiero. También puedo calcular escenarios hipotéticos con gráficos, por ejemplo "¿Y si Enfermería redujera las horas extra un 25%?". También puede decir "Mostrar Servicios de Enfermería" o "Mostrar residentes".');
   if(/privacy|privacidad|anonym|anonim|confiden|minimum|minimo|niosh|wellbq|survey|encuesta|collect|recopil/.test(q))return L(`Participation is voluntary and confidential. Results are reported only for groups of ${MIN_GROUP} or more, and individual responses are never shown to leadership. Survey items would draw on the CDC/NIOSH Worker Well-Being Questionnaire (WellBQ). Data is organized in three levels: individual (confidential), divisional (aggregated) and enterprise.`,`La participación es voluntaria y confidencial. Los resultados solo se muestran para grupos de ${MIN_GROUP} o más, y la dirección nunca ve respuestas individuales. Las preguntas se basarían en el Cuestionario de Bienestar del Trabajador de CDC/NIOSH (WellBQ). Los datos se organizan en tres niveles: individual (confidencial), divisional (agregado) y empresarial.`);
   if(/pilot|piloto|90.day|90 dias|baseline|linea base|milestone|hito/.test(q))return L('Proposed pilot: Emergency Medicine, Nursing, Critical Care, Oncology, and Administrative & Support as a nonclinical comparison group. Build a baseline over the first 30 days, monitor monthly, and evaluate early trends at 90 days. These are proposed milestones, not Mayo Clinic requirements.','Piloto propuesto: Medicina de Emergencias, Enfermería, Cuidados Críticos, Oncología y Servicios Administrativos y de Apoyo como grupo de comparación no clínico. Establecer una línea base en los primeros 30 días, monitorear mensualmente y evaluar tendencias tempranas a los 90 días. Son hitos propuestos, no requisitos de Mayo Clinic.');
   if(/scenario|escenario|simulat|simulador|saving|ahorro|\broi\b/.test(q)){const s=window.demoAnalytics.savings(),c=window.demoAnalytics.cost();return L(`Current scenario: gross savings $${s.toFixed(2)}M, net savings $${(s-c).toFixed(2)}M against $${window.demoAnalytics.total.toFixed(1)}M modeled exposure. Adjust it in Financial Impact. Proportional illustrative math, not a forecast.`,`Escenario actual: ahorro bruto $${s.toFixed(2)}M, ahorro neto $${(s-c).toFixed(2)}M frente a una exposición modelada de $${window.demoAnalytics.total.toFixed(1)}M. Ajústelo en Impacto financiero. Cálculo proporcional ilustrativo, no un pronóstico.`)}
@@ -51,14 +51,25 @@ const fallback=()=>L('I answer from the synthetic dashboard data only; no live w
 
 function post(message,who){const b=document.createElement('div');b.className='chat-message '+who;b.textContent=message;feed.appendChild(b);feed.scrollTop=feed.scrollHeight;return b}
 function greet(){feed.replaceChildren();post(L('Hi! I’m the emPower+ demo assistant. Ask where workforce risk is concentrated, how well-being is changing, or about the pilot plan. I use synthetic data only.','¡Hola! Soy el asistente de demostración de emPower+. Pregunte dónde se concentra el riesgo laboral, cómo cambia el bienestar o por el plan piloto. Solo uso datos sintéticos.'),'bot')}
-function renderChips(){chips.replaceChildren();[['Where is risk concentrated?','¿Dónde se concentra el riesgo?'],['How is well-being changing?','¿Cómo cambia el bienestar?'],['Explain the pilot plan','Explique el plan piloto'],['How is privacy protected?','¿Cómo se protege la privacidad?']].forEach(([en,sp])=>{const b=document.createElement('button');b.type='button';b.className='chat-chip';b.textContent=L(en,sp);b.addEventListener('click',()=>ask(b.textContent));chips.appendChild(b)})}
+function postChart(svg){const b=document.createElement('div');b.className='chat-chart';b.innerHTML=svg;feed.appendChild(b);feed.scrollTop=feed.scrollHeight}
+let chipSet='main';
+function chip(text,onClick,cls=''){const b=document.createElement('button');b.type='button';b.className='chat-chip '+cls;b.textContent=text;b.addEventListener('click',onClick);chips.appendChild(b)}
+function renderChips(){
+  chips.replaceChildren();
+  if(chipSet==='whatif'){window.empowerWhatIf.chips().forEach(t=>chip(t,()=>ask(t)));chip(L('← Back','← Volver'),()=>{chipSet='main';renderChips()},'chip-back');return}
+  [['Where is risk concentrated?','¿Dónde se concentra el riesgo?'],['How is well-being changing?','¿Cómo cambia el bienestar?'],['Explain the pilot plan','Explique el plan piloto'],['How is privacy protected?','¿Cómo se protege la privacidad?']].forEach(([en,sp])=>chip(L(en,sp),function(){ask(this.textContent)}));
+  chip(L('What-if scenarios ▸','Escenarios hipotéticos ▸'),()=>{chipSet='whatif';renderChips()},'chip-whatif');
+}
 
 const history=[];let busy=false,generation=0,controller=null;
 function setBusy(on){busy=on;input.disabled=on;form.querySelector('button[type=submit]').disabled=on;chips.querySelectorAll('button').forEach(b=>b.disabled=on)}
 async function ask(raw){
   const text=raw.trim();if(!text||busy)return;
   post(text,'me');input.value='';
-  const q=norm(text),cmd=command(q);
+  const q=norm(text);
+  const scenario=window.empowerWhatIf?.match(q);
+  if(scenario){post(scenario.text,'bot');scenario.charts.forEach(postChart);return}
+  const cmd=command(q);
   if(cmd){post(cmd,'bot');return}
   const local=answer(q);
   if(!WORKER_URL){post(local||fallback(),'bot');return}
