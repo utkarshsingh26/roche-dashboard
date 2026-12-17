@@ -1,101 +1,251 @@
-
 'use strict';
-// All figures below are illustrative synthetic demo data, not actual Mayo Clinic employee data.
-const kpis=[
- {icon:'♧',name:'Workforce<br>Readiness Index',value:'89',unit:'/100',delta:'▲ +3',direction:'up',trend:[6,9,7,12,8,10,7,12,9,11,14,9,8,12,15]},
- {icon:'♧',name:'Burnout Risk<br>(90-Day Forecast)',value:'18%',delta:'▼ -5%',direction:'up',tone:'red',trend:[13,9,11,10,10,12,9,8,9,10,11,12,7,11,8]},
- {icon:'♢',name:'Safety Readiness<br>Score',value:'95',unit:'/100',delta:'▲ +3',direction:'up',trend:[8,12,10,7,11,8,10,12,11,14,10,11,15,15]},
- {icon:'♧',name:'Employee<br>Engagement',value:'87',unit:'/100',delta:'▲ +4',direction:'up',trend:[8,10,7,6,9,10,10,11,11,12,14,10,10,13,11]},
- {icon:'♙',name:'Retention Risk',value:'9%',delta:'▼ -3%',direction:'up',tone:'green',trend:[10,9,11,8,9,8,12,9,10,11,8,7,10,12]},
- {icon:'♧',name:'Innovation<br>Capacity Index',value:'91',unit:'/100',delta:'▲ +5',direction:'up',trend:[7,10,8,7,9,7,7,9,11,7,8,11,10,9]},
- {icon:'⚙',name:'Quality Readiness<br>Index',value:'94',unit:'/100',delta:'▲ +2',direction:'up',trend:[7,11,9,8,8,9,9,10,10,11,12,8,10,13]},
- {icon:'＄',name:'Workforce<br>Financial Exposure',value:'$14.7M',delta:'▼ -22% vs. last quarter',direction:'up',tone:'red',trend:[13,9,11,8,12,9,10,9,11,9,10,8,8,9,14]}
+/*
+  emPower+ concept demo prepared for Mayo Clinic Florida (Jacksonville).
+  Every figure in this file is synthetic and illustrative. None of it is Mayo Clinic data,
+  and the divisions are proposed measurement groups, not Mayo Clinic's reporting structure.
+*/
+
+/* ---------- Framework ---------- */
+const MIN_GROUP = 10;          // groups smaller than this are suppressed
+const STAFF_TOTAL = 11800;     // modeled headcount (Mayo reports nearly 12,000 staff in Florida)
+const CURRENT_WEEK = 13;       // demo snapshot: 90-day review
+
+const CATEGORIES = [
+  {id:'wellness',       name:'Workforce Wellness',       icon:'♡', measures:'Psychological well-being, stress, emotional exhaustion, resilience'},
+  {id:'risk',           name:'Workforce Risk',           icon:'△', measures:'Burnout symptoms, fatigue, workload strain, turnover intention'},
+  {id:'sustainability', name:'Workforce Sustainability', icon:'◷', measures:'Retention, absenteeism, job satisfaction, workforce stability'},
+  {id:'org',            name:'Organizational Health',    icon:'◇', measures:'Psychological safety, leadership support, trust, team cohesion'},
+  {id:'pressure',       name:'Operational Pressure',     icon:'▥', measures:'Overtime, staffing adequacy, workload, scheduling instability'},
+  {id:'engagement',     name:'Workforce Engagement',     icon:'☼', measures:'Participation, learning engagement, perceived organizational support'}
 ];
-const contributors=[['◷','Sleep & Recovery',88],['♧','Stress & Resilience',84],['◇','Engagement',87],['♧','Workload Sustainability',82],['♧','Workforce Stability',90],['♢','Safety Performance',95],['☼','Innovation Output',91],['⚙','Quality Performance',94]];
-const divisions=[
- ['Assay Development',92,'Low','Low','Low'],['Instrumentation Eng.',78,'Moderate','High','Moderate'],['Digital Pathology & AI',84,'Moderate','Moderate','Moderate'],['Manufacturing Ops',81,'Moderate','Moderate','Low'],['Field Service Engineering',74,'High','High','High'],['Regulatory Affairs',89,'Low','Low','Low'],['Clinical Affairs',90,'Low','Low','Low'],['Commercial & Sales',82,'Moderate','Moderate','Moderate'],['Quality & Compliance',91,'Low','Low','Low']
+
+/* Concern index per category, 0-100: higher means more concern. Order follows CATEGORIES. */
+const DIVISIONS = [
+  {name:'Emergency Medicine',                   priority:'Critical',  pilot:true,  n:620,  clinical:.90, residents:38,  participation:58, concern:[36,42,32,28,46,26], metrics:'Burnout, emotional exhaustion, fatigue, scheduling stress, turnover intentions'},
+  {name:'Nursing Services',                     priority:'Critical',  pilot:true,  n:2900, clinical:.97, residents:0,   participation:61, concern:[30,36,34,24,44,22], metrics:'Burnout, staffing adequacy, overtime, absenteeism, job satisfaction, retention'},
+  {name:'Intensive Care / Critical Care',       priority:'Critical',  pilot:true,  n:540,  clinical:.95, residents:44,  participation:61, concern:[38,40,28,30,38,24], metrics:'Psychological distress, fatigue, moral distress, workload, resilience'},
+  {name:'Surgery & Perioperative Services',     priority:'High',      pilot:false, n:1350, clinical:.85, residents:96,  participation:54, concern:[24,30,22,26,34,20], metrics:'Workload, fatigue, scheduling, team dynamics, stress, turnover intentions'},
+  {name:'Oncology & Hematology',                priority:'High',      pilot:true,  n:780,  clinical:.85, residents:52,  participation:66, concern:[34,28,24,20,22,18], metrics:'Compassion fatigue, emotional exhaustion, psychological well-being, retention'},
+  {name:'Transplant Services',                  priority:'High',      pilot:false, n:410,  clinical:.85, residents:8,   participation:57, concern:[26,30,20,18,32,16], metrics:'Workload intensity, stress, sleep quality, resilience, job satisfaction'},
+  {name:'Neurology & Neurosurgery',             priority:'High',      pilot:false, n:520,  clinical:.85, residents:41,  participation:55, concern:[24,28,20,18,26,18], metrics:'Workload, burnout, cognitive fatigue, psychological well-being'},
+  {name:'Internal Medicine & Specialty Clinics',priority:'High',      pilot:false, n:1450, clinical:.80, residents:118, participation:52, concern:[22,26,22,20,24,24], metrics:'Patient workload, administrative burden, job satisfaction, engagement'},
+  {name:'Diagnostic & Allied Health Services',  priority:'High',      pilot:false, n:1700, clinical:.90, residents:63,  participation:53, concern:[20,24,24,22,28,20], metrics:'Staffing pressure, fatigue, work-life balance, psychological safety'},
+  {name:'Administrative & Support Services',    priority:'Essential', pilot:true,  n:1530, clinical:.05, residents:0,   participation:64, concern:[14,15,16,17,12,20], metrics:'Engagement, organizational trust, stress, absenteeism, retention'}
 ];
-const instrumentMetrics=[['Workforce Readiness','78'],['Weekly Hours (avg)','46.2'],['Engineering Utilization','92%'],['Burnout Risk','27%'],['Time to Fill Roles','68 days'],['Innovation Velocity','▲ +12%'],['PTO Utilization','62%']];
-const manufacturingMetrics=[['OEE (Overall Equipment Effectiveness)','88%'],['Schedule Adherence','94%'],['First Pass Yield','97%'],['Overtime Utilization','12%'],['Absenteeism','3.1%'],['Safety Incident Rate','0.8'],['Fatigue Risk (Next 30 Days)','Moderate']];
-const wellbeingMetrics=[['Sleep Duration (avg)','6.8 hrs'],['Sleep Consistency','72/100'],['HRV Score','68/100'],['Recovery Score','71/100'],['Stress Load','62/100'],['Physical Activity','74/100'],['Burnout Risk Score','59/100']];
-const rewardDrivers=[['Physical Activity','68%'],['Learning & Development','62%'],['Safety Participation','58%'],['Innovation Challenges','46%'],['Peer Recognition','52%']];
-const riskFactors=[['Workload Burden',72],['Manager Support',48],['Recognition Gaps',36],['Promotion Delays',28],['Compensation Compression',24]];
-const financial=[['Voluntary Turnover',5.2],['Productivity Loss',3.7],['Overtime Burden',2.8],['Safety Incidents',1.4],['Quality Deviations',1],['Vacancy Impact',.6]];
-const recs=[['Instrumentation Engineering','Reduce engineering overtime by 12%, add 8 FTEs to Platform Systems Team, and increase manager support.','+$1.3M','Annual benefit'],['Manufacturing Operations','Optimize rotating shift schedules and expand fatigue mitigation program.','-18%','Safety exposure'],['Assay Development','Replicate high-performing engagement practices across Digital Pathology.','+6 pts','Readiness improvement']];
-const navItems=[['overview','⌂','Executive Overview'],['workforce','♡','Workforce Health'],['safety','♢','Safety & Quality'],['manufacturing','▥','Performance & Productivity'],['rewards','♜','Rewards & Recognition'],['retention','♧','Talent & Retention'],['division','♙','Division Insights'],['insights','☼','R&I / Innovation'],['financial','＄','Financial Impact'],['reports','▤','Reports']];
+
+/* Population views. Residents and fellows are always analyzed separately. */
+const POPULATIONS = {
+  all:        {label:'All staff',                  shift:[0,0,0,0,0,0]},
+  clinical:   {label:'Clinical workforce',         shift:[3,4,2,1,4,0]},
+  nonclinical:{label:'Nonclinical workforce',      shift:[-6,-7,-3,-1,-9,2]},
+  residents:  {label:'Residents & fellows',        shift:[8,10,4,3,9,-2]}
+};
+
+const ROLES = {
+  clinical:[
+    ['Attending physicians',1180,74],['Residents & fellows',460,66],['Registered nurses',3350,68],['Nurse practitioners & physician assistants',520,73],
+    ['Medical assistants',610,75],['Pharmacists',190,77],['Clinical technicians',980,72],['Rehabilitation professionals',310,79]
+  ],
+  nonclinical:[
+    ['Hospital leadership',140,78],['Human resources',120,81],['Information technology',430,80],['Finance & administration',380,82],
+    ['Environmental services',690,71],['Facilities & operations',520,76],['Patient access & scheduling',830,72]
+  ]
+};
+
+/* Weekly history: offsets from today's value per category, week 0 (baseline) to week 12. */
+const BASELINE_SHIFT = [4,4,2,3,5,-1];
+const JITTER = [0,1,0,-1,1,0,0,1,-1,0,1,0,0];
+
+/* Survey-based and operational measures (organization-wide, synthetic). */
+const WELLNESS = [['Emotional exhaustion (elevated)','31%',true],['Perceived stress (high)','27%',true],['Psychological well-being','72/100'],['Resilience','74/100'],['Work-life balance (favorable)','61%'],['Job satisfaction (favorable)','76%'],['Intention to remain, 12 months','84%']];
+const SPOTLIGHTS = {
+  ed:      [['Emotional exhaustion (elevated)','39%',true],['Fatigue (high)','44%',true],['Scheduling stress (high)','52%',true],['Turnover intention','21%',true],['Overtime hours per FTE / month','14.2'],['Assessment participation','58%']],
+  nursing: [['Staffing adequacy (favorable)','54%',true],['Overtime hours per FTE / month','16.8',true],['Absenteeism','4.1%'],['RN vacancy rate','9.6%',true],['Job satisfaction (favorable)','71%'],['Intention to remain, 12 months','79%']],
+  icu:     [['Psychological distress (elevated)','34%',true],['Moral distress (high)','38%',true],['Fatigue (high)','41%',true],['Workload strain (high)','47%',true],['Resilience','69/100'],['Assessment participation','61%']]
+};
+const RETENTION = {intention:16, rows:[['Voluntary turnover, 12 months','11.2%'],['Vacancy rate','7.8%'],['Absenteeism','3.4%'],['Intention to remain, 12 months','84%']],
+  factors:[['Workload & staffing',68],['Scheduling instability',54],['Leadership support',41],['Recognition',33],['Career growth',29],['Compensation',26]]};
+const ORG_HEALTH = [['Psychological safety',71],['Leadership support',68],['Organizational trust',66],['Team cohesion',77]];
+const ENGAGEMENT = {participation:59, rows:[['Assessment participation','59%'],['Intervention participation','41%'],['Learning engagement','58%'],['Perceived organizational support','70%']],
+  drivers:[['Peer support sessions','46%'],['Recovery & sleep programs','39%'],['Movement & nutrition programs','44%'],['Leadership listening sessions','31%']]};
+
+/* Modeled annual exposure in $M. An example for discussion, not Mayo Clinic financial data. */
+const financial = [['Turnover & replacement',6.1],['Agency & travel staffing premium',3.4],['Overtime premium',2.6],['Vacancy & lost capacity',1.9],['Presenteeism & productivity',1.3],['Absenteeism',1.1]];
+
+const recs = [
+  ['Emergency Medicine','Pilot predictable scheduling blocks and protected recovery time after high-acuity shifts.','-8 pts','Operational pressure concern'],
+  ['Nursing Services','Reduce reliance on mandatory overtime and close night-shift staffing adequacy gaps.','-$0.9M','Overtime premium'],
+  ['Intensive Care / Critical Care','Offer structured moral-distress debriefs and peer support after critical events.','+5 pts','Wellness score']
+];
+
+const ACTIVITY = [
+  ['✓','Baseline assessment closed','Emergency Medicine: 58% of invited staff responded. Results are shown only for groups of 10 or more.','Week 4'],
+  ['!','Operational pressure flagged','Nursing overtime exceeded the illustrative threshold for three consecutive pay periods.','Week 9'],
+  ['↗','Peer support launched','Critical Care began an illustrative moral-distress debrief program.','Week 10'],
+  ['✓','Monthly leadership review','Pilot division leaders reviewed the month 3 snapshot.','Week 13']
+];
+
+const NAV = [
+  ['overview','⌂','Executive Overview','Three leadership questions, six measurement categories and division risk at a glance.'],
+  ['divisions','♙','Division Insights','Ten workforce groups by priority, with population and role views.'],
+  ['wellness','♡','Workforce Wellness','Survey-based well-being and risk indicators.'],
+  ['pressure','▥','Operational Pressure','Staffing, overtime and scheduling signals in high-acuity groups.'],
+  ['retention','♧','Sustainability & Retention','Turnover intention, absenteeism and retention drivers.'],
+  ['org','◇','Organizational Health','Psychological safety, leadership support, trust and engagement.'],
+  ['financial','＄','Financial Impact','Modeled exposure and an intervention scenario simulator.'],
+  ['pilot','◷','Pilot Plan','Proposed five-group pilot with baseline, monthly and 90-day milestones.'],
+  ['actions','✓','Leadership Actions','Illustrative recommendations and a local action tracker.'],
+  ['methods','▤','Data & Privacy','Reporting levels, metrics matrix and privacy controls.']
+];
+
+/* ---------- Helpers ---------- */
 function el(id){return document.getElementById(id)}
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function sparkline(a,tone){const max=Math.max(...a),min=Math.min(...a),pts=a.map((v,i)=>`${(i/(a.length-1)*125).toFixed(1)},${(20-(v-min)/(max-min||1)*14).toFixed(1)}`).join(' ');const color=tone==='red'?'#fa3a42':'#0ab860';return `<svg class="spark" viewBox="0 0 126 23" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" stroke="${color}" stroke-width="1.15" fill="none" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" x2="126" y1="22" y2="22" stroke="#e2eff5"/></svg>`}
-el('kpis').innerHTML=kpis.map((k,i)=>`<article class="kpi" tabindex="0" role="button" data-kpi="${i}" aria-label="View details for ${k.name.replace('<br>',' ')}"><div class="heading"><div class="symbol">${k.icon}</div><div class="label">${k.name}</div></div><div class="value ${k.tone||''}">${k.value}${k.unit?`<small>${k.unit}</small>`:''}</div><div class="delta ${k.direction}">${k.delta} <span style="color:#35577e">${i===7?"":"vs. last month"}</span></div>${sparkline(k.trend,k.tone)}</article>`).join('');
-el('contributors').innerHTML=contributors.map(x=>`<div class="contrib-row"><span class="icon">${x[0]}</span><span>${x[1]}</span><strong>${x[2]}</strong></div>`).join('');
-function riskHtml(x){let c=x.toLowerCase();return `<span class="risk ${c}"><span class="risk-circle"></span>${x}</span>`}
-el('divisionRows').innerHTML=divisions.map((x,i)=>{let color=x[1]<78?'danger':x[1]<82?'warn':'';return `<tr data-division="${i}"><td class="division-name">${x[0]}</td><td><div class="readiness-cell"><div class="bar"><div class="bar-fill ${color}" style="width:${x[1]}%"></div></div>${x[1]}</div></td><td>${riskHtml(x[2])}</td><td>${riskHtml(x[3])}</td><td>${riskHtml(x[4])}</td></tr>`}).join('');
-function metrics(id,data){el(id).innerHTML=data.map(([a,b])=>`<div class="metric-row"><span>${safe(a)}</span><strong style="color:${/risk|Overtime Utilization/i.test(a)?'#e33434':/▲/.test(b)?'#009d63':''}">${safe(b)}</strong></div>`).join('')}
-metrics('instrumentMetrics',instrumentMetrics);metrics('manufacturingMetrics',manufacturingMetrics);metrics('wellbeingMetrics',wellbeingMetrics);
-el('rewardDrivers').innerHTML=rewardDrivers.map(([a,b])=>`<div class="driver"><span><span class="small-icon">♧</span> ${a}</span><b>${b}</b></div>`).join('');
-el('riskFactors').innerHTML=riskFactors.map(([a,b],i)=>`<div class="factor"><span>${a}</span><div class="bar"><div class="bar-fill" style="background:${['#f75a42','#edaa53','#f1b468','#148cd8','#804fc2'][i]};width:${b}%"></div></div><b>${b}%</b></div>`).join('');
-el('financialRows').innerHTML=financial.map(([a,b])=>`<div class="fin-row"><span>${a}</span><div class="bar"><div class="bar-fill" style="background:#f17454;width:${(b/5.2*100).toFixed(1)}%"></div></div><b>$${b.toFixed(1)}M</b></div>`).join('');
-el('recommendations').innerHTML=recs.map((r,i)=>`<div class="rec" role="button" tabindex="0" data-rec="${i}"><span class="num">${i+1}</span><div class="rec-copy"><div class="rec-title">${r[0]}</div><div class="rec-description">${r[1]}</div></div><div class="rec-result"><b>${r[2]}</b>${r[3]}</div></div>`).join('');
-el('navigation').innerHTML=navItems.map(([id,ico,label],i)=>`<button class="nav-item ${i===0?'active':''}" data-nav="${id}" title="${label}"><span class="ico">${ico}</span><span class="nav-text">${label}</span></button>`).join('');
-function line(values,color){let p=values.map((v,i)=>`${23+i*36.5},${99-(v-35)*.98}`).join(' ');return `<polyline points="${p}" fill="none" stroke="${color}" stroke-width="1.6"/>`+values.map((v,i)=>`<circle cx="${23+i*36.5}" cy="${99-(v-35)*.98}" r="2" fill="${color}"/>`).join('')}
-el('wellbeingChart').innerHTML=`<line x1="23" y1="12" x2="23" y2="99" stroke="#bdd5e7"/><line x1="23" y1="99" x2="222" y2="99" stroke="#bdd5e7"/>${[0,50,100].map((n)=>`<text x="17" y="${102-n*.8}" font-size="8" text-anchor="end" fill="#31567f">${n}</text>`).join('')}${['Mar','Apr','May','Jun','Jul','Aug'].map((n,i)=>`<text x="${23+i*36.5}" y="112" font-size="8" text-anchor="middle" fill="#31567f">${n}</text>`).join('')}${line([69,77,85,82,83,86],'#009f4f')}${line([65,53,44,51,55,54],'#eb383a')}`;
-const modals={
- readiness:['Workforce Readiness Index',`<p>A composite, illustrative workforce readiness score of <b>89/100</b>, up 4 points month over month.</p><h3>Components and synthetic weights</h3><ul>${[['Sleep and Recovery',15],['Stress & Resilience',15],['Employee Engagement',15],['Workload Sustainability',15],['Workforce Stability',15],['Safety Performance',10],['Innovation Output',10],['Quality Performance',5]].map(x=>`<li>${x[0]}: ${x[1]}%</li>`).join('')}</ul>`],
- division:['Division Readiness',`<p>Click any division row for its simulated risk details. Field Service Engineering and Instrumentation Engineering currently show the highest modeled burnout exposure.</p>`],
- geography:['North America Geographic View','<p>Illustrative regional readiness score: 92/100. No actual Mayo Clinic location data is connected.</p>'],
- instrumentation:['Instrumentation Engineering',`<div class="modal-stat-grid"><div class="modal-stat"><strong>78</strong>Readiness /100</div><div class="modal-stat"><strong>27%</strong>Burnout Risk</div><div class="modal-stat"><strong>92%</strong>Utilization</div></div><h3>Leadership opportunity</h3><p>Simulate a 12% reduction in overtime, 8 additional platform engineering FTEs, and more manager support to evaluate potential improvement in workforce sustainability.</p>`],
- manufacturing:['Manufacturing & Operations',`<div class="modal-stat-grid"><div class="modal-stat"><strong>88%</strong>OEE</div><div class="modal-stat"><strong>97%</strong>First Pass Yield</div><div class="modal-stat"><strong>12%</strong>Overtime</div></div><h3>Illustrative recommendation</h3><p>Optimize rotating shift schedules and extend a fatigue mitigation program to potentially reduce safety exposure.</p>`],
- wellbeing:['Employee Health & Wellbeing',`<p>These are aggregated, fictional population-level metrics. The six-month trend chart illustrates improving recovery and changing stress scores.</p><ul><li>Average sleep: 6.8 hours</li><li>Recovery score: 71/100</li><li>Physical activity score: 74/100</li></ul>`],
- safety:['Safety & Quality Command Center','<p>Illustrative safety readiness is 95/100, laboratory safety compliance is 94%, and quality compliance is 97%. These indicators combine leading safety and quality metrics into an executive view.</p>'],
- rewards:['Rewards & Recognition','<p>Simulated incentive participation is 76%, up 8% over last quarter. Participation drivers include physical activity, learning, safety, innovation challenges, and peer recognition.</p>'],
- retention:['Talent & Retention','<p>Illustrative forecasted turnover risk is 9%, down 3 percentage points from the prior month. Highest modeled contributors: workload burden (72%), manager support (48%) and recognition gaps (36%).</p>'],
- financial:['Financial Exposure',`<p>Illustrative annual exposure totals <b>$14.7M</b>, across voluntary turnover, productivity, overtime, safety incidents, quality deviations, and vacancies.</p><ul>${financial.map(([a,b])=>`<li>${a}: $${b.toFixed(1)}M</li>`).join('')}</ul>`],
- insights:['AI Insights & Recommendations',`<p>These are prewritten, fictional leadership recommendations for demonstration purposes.</p>${recs.map((r,i)=>`<h3>${i+1}. ${r[0]}</h3><p>${r[1]} <b>Illustrative impact: ${r[2]} ${r[3].toLowerCase()}.</b></p>`).join('')}`]
-};
-function showModal(title,html){el('modalTitle').textContent=title;el('modalContent').innerHTML=html;el('modalBackdrop').classList.add('show');el('modalClose').focus()}
-function openDetails(id){const d=modals[id];if(d)showModal(d[0],d[1])}
-window.openDetails=openDetails;
-function closeModal(){el('modalBackdrop').classList.remove('show')}
-el('modalClose').addEventListener('click',closeModal);el('modalBackdrop').addEventListener('click',e=>{if(e.target===el('modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-document.querySelectorAll('[data-kpi]').forEach(e=>{let click=()=>{let k=kpis[+e.dataset.kpi];showModal(k.name.replace('<br>',' '),`<div class="modal-stat-grid"><div class="modal-stat"><strong>${k.value}</strong>Current score</div><div class="modal-stat"><strong>${k.delta}</strong>Illustrative trend</div><div class="modal-stat"><strong>Demo</strong>Synthetic data</div></div><p>This value is hardcoded for the executive concept demonstration. No live HR, health, or operational data is connected.</p>`)};e.addEventListener('click',click);e.addEventListener('keydown',x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();click()}})});
-document.querySelectorAll('[data-division]').forEach(e=>e.addEventListener('click',()=>{let d=divisions[+e.dataset.division];showModal(d[0],`<div class="modal-stat-grid"><div class="modal-stat"><strong>${d[1]}</strong>Readiness</div><div class="modal-stat"><strong>${d[3]}</strong>Burnout Risk</div><div class="modal-stat"><strong>${d[4]}</strong>Turnover Risk</div></div><p>Readiness risk: ${d[2]}. All indicators are synthetic placeholders for this demo.</p>`)}));
-document.querySelectorAll('[data-rec]').forEach(e=>{let action=()=>{let r=recs[+e.dataset.rec];showModal(r[0],`<p>${r[1]}</p><h3>Projected synthetic impact</h3><p><b>${r[2]}</b> — ${r[3]}.</p><p>No real recommendation engine or workforce data is connected.</p>`)};e.addEventListener('click',action);e.addEventListener('keydown',x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();action()}})});
-document.querySelectorAll('[data-map]').forEach(e=>e.addEventListener('click',()=>{document.querySelectorAll('[data-map]').forEach(x=>x.classList.toggle('selected',x===e));let burnout=e.dataset.map==='burnout';el('mapBadge').textContent=burnout?'18%':'92';el('mapBadge').style.color=burnout?'#cb3532':'#003c88';document.querySelector('.geo-legend').innerHTML=burnout?'<span><i class="legend-bullet" style="background:#25aa4a"></i>Low</span><span><i class="legend-bullet" style="background:#f3a51e"></i>Moderate</span><span><i class="legend-bullet" style="background:#ed454a"></i>High</span>':'<span><i class="legend-bullet" style="background:#25aa4a"></i>≥ 85</span><span><i class="legend-bullet" style="background:#f3a51e"></i>70 – 84</span><span><i class="legend-bullet" style="background:#ed454a"></i>&lt; 70</span>'}));
-const navDescriptions={workforce:'Population-level recovery, resilience, engagement, and readiness metrics.',safety:'Leading indicators of safety performance and quality compliance.',manufacturing:'Manufacturing operations, staffing health, and engineering sustainability.',rewards:'Incentive participation and employee recognition.',retention:'Projected turnover signals and major workforce risk factors.',division:'Compare readiness across nine illustrative divisions.',insights:'Illustrative recommendations and innovation opportunities.',financial:'Estimated synthetic exposure across workforce-related categories.',reports:'Explore the current synthetic dashboard and its leadership metrics.'};
-function navigate(section){document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===section));let overview=section==='overview';el('sectionBanner').classList.toggle('show',!overview);el('sectionTitle').textContent=(navItems.find(x=>x[0]===section)||navItems[0])[2];el('sectionDescription').textContent=navDescriptions[section]||'';const visible={workforce:['workforce','wellbeing','division','geography'],safety:['safety','manufacturing','wellbeing'],manufacturing:['manufacturing','instrumentation','safety'],rewards:['rewards','wellbeing','retention'],retention:['retention','workforce','division'],division:['division','instrumentation','manufacturing','geography'],insights:['insights','instrumentation','manufacturing'],financial:['financial','retention','division'],reports:['workforce','division','financial','insights']}[section]||[];document.querySelectorAll('[data-group]').forEach(p=>p.classList.toggle('hide-section',!overview&&!visible.includes(p.dataset.group)));window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));el('backOverview').addEventListener('click',()=>navigate('overview'));
+const avg = a => a.reduce((s,x)=>s+x,0)/a.length;
+const clamp = v => Math.max(0,Math.min(100,v));
+const indexOf = concern => Math.round(100-avg(concern));
+function concernLevel(v){return v>=35?'High':v>=20?'Moderate':'Low'}
+function indexLevel(i){return i<70?'High concern':i<80?'Watch':'Stable'}
+const LEVEL_CLASS = {High:'lvl-high',Moderate:'lvl-mod',Low:'lvl-low','High concern':'lvl-high',Watch:'lvl-mod',Stable:'lvl-low'};
+function badge(level){return `<span class="badge ${LEVEL_CLASS[level]}">${safe(level)}</span>`}
 
-// Additional synthetic operating detail. No live connections, employee records, or predictions.
-const demoTeamSignals=[
-  {name:'Assay Development',score:92,tone:'#13bb68'},
-  {name:'Quality & Compliance',score:91,tone:'#13bb68'},
-  {name:'Digital Pathology & AI',score:84,tone:'#f3ac2c'},
-  {name:'Instrumentation Eng.',score:78,tone:'#f3ac2c'},
-  {name:'Field Service Eng.',score:74,tone:'#ef5c48'}
-];
-el('teamSignals').innerHTML=demoTeamSignals.map(t=>`<div class="team-signal"><span>${safe(t.name)}</span><div class="signal-meter"><span style="width:${t.score}%;background:${t.tone}"></span></div><b>${t.score}/100</b></div>`).join('');
-const demoActivities=[
-  ['✓','Wellbeing check-in completed','A simulated August pulse survey closed with 82% participation.','Aug 12 · 08:30 MST'],
-  ['!','Workload threshold flagged','Instrumentation overtime exceeded the illustrative team threshold for a third week.','Aug 11 · 16:45 MST'],
-  ['↗','Quality readiness improved','The synthetic Lab Safety Compliance indicator moved up 2 points.','Aug 09 · 11:10 MST'],
-  ['✓','Recommendation reviewed','Manufacturing shift-balancing recommendation marked reviewed for the demo.','Aug 07 · 14:20 MST']
-];
-el('pulseActivity').innerHTML=demoActivities.map(a=>`<div class="activity-item"><span class="activity-mark">${a[0]}</span><div><div class="activity-title">${safe(a[1])}</div><div class="activity-copy">${safe(a[2])}</div><div class="activity-time">${safe(a[3])}</div></div></div>`).join('');
-const demoTrendHistory={
-  30:{readiness:[86,87,86,88,87,88,89],workload:[79,80,79,81,80,81,82],label:'Readiness +3 pts · 30 days'},
-  60:{readiness:[84,85,85,86,87,86,87,88,89],workload:[76,77,78,78,79,80,80,81,82],label:'Readiness +5 pts · 60 days'},
-  90:{readiness:[85,84,85,86,85,86,87,87,86,88,87,88,89],workload:[75,76,77,76,78,77,79,80,79,81,80,81,82],label:'Readiness +4 pts · 90 days'}
-};
-function drawPulseTrend(days){
- const d=demoTrendHistory[days],x0=27,x1=340,y0=8,y1=99;
- const y=v=>y1-(v-65)/35*(y1-y0);
- const draw=(values,color)=>`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${values.map((v,i)=>`${x0+i*(x1-x0)/(values.length-1)},${y(v).toFixed(1)}`).join(' ')}"/>`;
- el('pulseTrend').innerHTML=[70,80,90,100].map(v=>`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#e8f0f6"/><text x="21" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#6b8499">${v}</text>`).join('')+draw(d.readiness,'#07a86a')+draw(d.workload,'#ed9d29')+`<text x="${x0}" y="118" font-size="9" fill="#6b8499">${days} days ago</text><text x="${x1}" y="118" text-anchor="end" font-size="9" fill="#6b8499">Aug 12</text>`;
- el('pulseSummary').textContent=d.label;
- document.querySelectorAll('[data-trend]').forEach(b=>{b.classList.toggle('selected',+b.dataset.trend===days);b.setAttribute('aria-pressed',String(+b.dataset.trend===days))});
+/* Population-specific view of a division; handles suppression and not-applicable groups. */
+function divisionView(d,pop='all'){
+  const n = pop==='all'?d.n:pop==='clinical'?Math.round(d.n*d.clinical):pop==='nonclinical'?d.n-Math.round(d.n*d.clinical):d.residents;
+  const shift = POPULATIONS[pop].shift;
+  const concern = d.concern.map((v,i)=>clamp(v+shift[i]));
+  return {...d,n,concern,index:indexOf(concern),na:n===0,suppressed:n>0&&n<MIN_GROUP};
 }
-document.querySelectorAll('[data-trend]').forEach(b=>b.addEventListener('click',()=>drawPulseTrend(+b.dataset.trend)));
+function reportable(pop='all'){return DIVISIONS.map(d=>divisionView(d,pop)).filter(v=>!v.na&&!v.suppressed)}
+function orgConcern(pop='all'){
+  const rows=reportable(pop),total=rows.reduce((s,r)=>s+r.n,0);
+  return CATEGORIES.map((_,c)=>Math.round(rows.reduce((s,r)=>s+r.concern[c]*r.n,0)/total));
+}
+function orgIndex(pop='all'){const rows=reportable(pop),total=rows.reduce((s,r)=>s+r.n,0);return Math.round(rows.reduce((s,r)=>s+(100-avg(r.concern))*r.n,0)/total)}
+
+function categoryHistory(c){const now=orgConcern()[c];return JITTER.map((j,w)=>w===12?now:now+Math.round(BASELINE_SHIFT[c]*(1-w/12))+(c%2?-j:j))}
+function indexHistory(){const series=CATEGORIES.map((_,c)=>categoryHistory(c));return JITTER.map((_,w)=>w===12?orgIndex():Math.round(100-avg(series.map(s=>s[w]))))}
+const TREND = {30:5,60:9,90:13};
+function trendWindow(days){const n=TREND[days];return {index:indexHistory().slice(-n),pressure:categoryHistory(4).slice(-n)}}
+
+function sparkline(a,bad){const max=Math.max(...a),min=Math.min(...a),pts=a.map((v,i)=>`${(i/(a.length-1)*125).toFixed(1)},${(20-(v-min)/(max-min||1)*14).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 126 23" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" stroke="${bad?'#c8423b':'#1f8a5b'}" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function rows(data){return data.map(([a,b,flag])=>`<div class="metric-row"><span>${safe(a)}</span><strong class="${flag?'flag':''}">${safe(b)}</strong></div>`).join('')}
+function bars(data,color){return data.map(([a,b])=>`<div class="factor"><span>${safe(a)}</span><div class="bar"><div class="bar-fill" style="width:${b}%;background:${color}"></div></div><b>${b}%</b></div>`).join('')}
+
+/* ---------- Static panels ---------- */
+function renderPanels(){
+  const org=orgConcern(), idx=orgIndex(), idxHist=indexHistory(), gain=idx-idxHist[0];
+  const ranked=reportable().sort((a,b)=>a.index-b.index), high=ranked.filter(r=>r.index<70);
+  const worstCategory=CATEGORIES[org.indexOf(Math.max(...org))];
+
+  // Overview banner and leadership questions
+  el('scopeBanner').innerHTML=`<span class="scope-icon">ⓘ</span><div><strong>Illustrative full-program view at the 90-day review.</strong> <span>The proposed pilot begins with five workforce groups. All figures are synthetic.</span></div><button class="outline-btn" onclick="navigate('pilot')">View pilot plan</button>`;
+  el('questions').innerHTML=[
+    ['Where are our workforce vulnerabilities concentrated?',`<span class="q-figure">${high.length}</span><span>of 10 groups at high concern</span>`,high.map(r=>`<span class="chip">${safe(r.name)}</span>`).join(''),'divisions'],
+    ['How is employee well-being changing?',`<span class="q-figure">+${gain}</span><span>index points since baseline</span>`,`<span class="chip">Highest-concern category</span><span class="chip strong">${safe(worstCategory.name)}</span>`,'wellness'],
+    ['Which interventions are associated with improvement?',`<span class="q-figure">+3</span><span>points where intervention participation exceeds 40%</span>`,`<span class="chip">Association, not causation</span>`,'actions']
+  ].map(([q,fig,chips,go])=>`<button class="question" onclick="navigate('${go}')"><span class="q-text">${q}</span><span class="q-answer">${fig}</span><span class="q-chips">${chips}</span></button>`).join('');
+
+  // Six category tiles
+  el('kpis').innerHTML=CATEGORIES.map((c,i)=>{const h=categoryHistory(i),d=h[12]-h[0],better=d<0;return `<article class="kpi" tabindex="0" role="button" data-kpi="${i}"><div class="heading"><span class="symbol">${c.icon}</span><span class="label">${safe(c.name)}</span></div><div class="value">${org[i]}<small>/100</small></div><div class="kpi-level">${badge(concernLevel(org[i]))}</div><div class="delta ${better?'up':'down'}">${better?'▼':'▲'} ${Math.abs(d)} <span>vs. baseline</span></div>${sparkline(h,!better)}</article>`}).join('');
+
+  // Sustainability index gauge
+  el('gaugeNumber').textContent=idx;
+  el('gaugeArc').setAttribute('stroke-dasharray',`${idx} 100`);
+  el('gaugeDelta').textContent=`▲ +${gain}`;
+  el('contributors').innerHTML=CATEGORIES.map((c,i)=>`<div class="contrib-row"><span class="icon">${c.icon}</span><span>${safe(c.name)}</span><strong>${100-org[i]}</strong></div>`).join('');
+
+  // Measures and spotlights
+  el('wellnessMetrics').innerHTML=rows(WELLNESS);
+  el('edMetrics').innerHTML=rows(SPOTLIGHTS.ed);
+  el('nursingMetrics').innerHTML=rows(SPOTLIGHTS.nursing);
+  el('icuMetrics').innerHTML=rows(SPOTLIGHTS.icu);
+  el('retentionRows').innerHTML=rows(RETENTION.rows);
+  el('retentionFactors').innerHTML=bars(RETENTION.factors,'#c8693b');
+  el('donutValue').textContent=RETENTION.intention+'%';
+  el('retentionDonut').style.setProperty('--pct',RETENTION.intention);
+  el('orgRings').innerHTML=ORG_HEALTH.map(([n,v])=>`<div><div class="mini-ring" style="--pct:${v}" data-value="${v}%"></div><div class="mini-label">${safe(n)}</div><div class="mini-sub">favorable</div></div>`).join('');
+  el('engagementRows').innerHTML=rows(ENGAGEMENT.rows);
+  el('engagementDrivers').innerHTML=ENGAGEMENT.drivers.map(([a,b])=>`<div class="driver"><span>${safe(a)}</span><b>${b}</b></div>`).join('');
+
+  // Roles
+  const roleTable=(list,title)=>`<div><h3>${title}</h3><table class="role-table"><thead><tr><th>Role</th><th>Staff (modeled)</th><th>Index</th><th>Status</th></tr></thead><tbody>${list.map(([r,n,i])=>`<tr class="${r==='Residents & fellows'?'separate':''}"><td>${safe(r)}${r==='Residents & fellows'?' <span class="tag">Analyzed separately</span>':''}</td><td>${n.toLocaleString('en-US')}</td><td><b>${i}</b></td><td>${badge(indexLevel(i))}</td></tr>`).join('')}</tbody></table></div>`;
+  el('roleTables').innerHTML=roleTable(ROLES.clinical,'Clinical workforce')+roleTable(ROLES.nonclinical,'Nonclinical workforce');
+
+  // Financial exposure
+  const total=financial.reduce((s,x)=>s+x[1],0),max=Math.max(...financial.map(x=>x[1]));
+  el('financialRows').innerHTML=financial.map(([a,b])=>`<div class="fin-row"><span>${safe(a)}</span><div class="bar"><div class="bar-fill" style="background:#c8693b;width:${(b/max*100).toFixed(1)}%"></div></div><b>$${b.toFixed(1)}M</b></div>`).join('');
+  el('financialTotal').textContent=`$${total.toFixed(1)}M`;
+
+  // Recommendations and activity
+  el('recommendations').innerHTML=recs.map((r,i)=>`<div class="rec" role="button" tabindex="0" data-rec="${i}"><span class="num">${i+1}</span><div class="rec-copy"><div class="rec-title">${safe(r[0])}</div><div class="rec-description">${safe(r[1])}</div></div><div class="rec-result"><b>${safe(r[2])}</b><span>${safe(r[3])}</span></div></div>`).join('');
+  el('pulseActivity').innerHTML=ACTIVITY.map(a=>`<div class="activity-item"><span class="activity-mark">${a[0]}</span><div><div class="activity-title">${safe(a[1])}</div><div class="activity-copy">${safe(a[2])}</div><div class="activity-time">${safe(a[3])}</div></div></div>`).join('');
+
+  // Pilot plan
+  const pilotValue={'Emergency Medicine':'Understand high-intensity clinical workforce stress','Nursing Services':'Evaluate staffing, retention, and workforce sustainability','Intensive Care / Critical Care':'Assess high-acuity workforce well-being','Oncology & Hematology':'Understand long-term emotional demands','Administrative & Support Services':'Establish a nonclinical comparison population'};
+  el('pilotGroups').innerHTML=DIVISIONS.filter(d=>d.pilot).map(d=>{const v=divisionView(d);return `<div class="pilot-card"><div class="pilot-name">${safe(d.name)}</div><p>${safe(pilotValue[d.name])}</p><div class="pilot-stats"><span><b>${v.index}</b><small>Index</small></span><span><b>${d.participation}%</b><small>Participation</small></span><span><b>${d.n.toLocaleString('en-US')}</b><small>Staff (modeled)</small></span></div></div>`}).join('');
+}
+
+/* ---------- Trend chart ---------- */
+function drawPulseTrend(days){
+  const d=trendWindow(days),x0=30,x1=340,y0=8,y1=99,lo=20,hi=90;
+  const y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
+  const draw=(values,color)=>`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${values.map((v,i)=>`${(x0+i*(x1-x0)/(values.length-1)).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`;
+  el('pulseTrend').innerHTML=[30,50,70,90].map(v=>`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#e8f0f6"/><text x="24" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#6b8499">${v}</text>`).join('')+draw(d.index,'#1f8a5b')+draw(d.pressure,'#d08a1c')+`<text x="${x0}" y="118" font-size="9" fill="#6b8499">${days===90?'Baseline':days+' days ago'}</text><text x="${x1}" y="118" text-anchor="end" font-size="9" fill="#6b8499">Week 13</text>`;
+  const change=d.index.at(-1)-d.index[0];
+  el('pulseSummary').innerHTML=`<span>Index</span> <b>${change>=0?'+':''}${change}</b> <span>pts</span> · <b>${days}</b> <span>days</span>`;
+  el('pulseTrend').setAttribute('aria-label',`Index: ${d.index.join(', ')}`);
+  document.querySelectorAll('[data-trend]').forEach(b=>{const on=+b.dataset.trend===days;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
+}
+
+/* ---------- Modals ---------- */
+let modalReturnFocus=null;
+function showModal(title,html){modalReturnFocus=document.activeElement;el('modalTitle').textContent=title;el('modalContent').innerHTML=html;el('modalBackdrop').classList.add('show');el('modalClose').focus()}
+function closeModal(){if(!el('modalBackdrop').classList.contains('show'))return;el('modalBackdrop').classList.remove('show');if(modalReturnFocus&&document.contains(modalReturnFocus))modalReturnFocus.focus();modalReturnFocus=null}
+function divisionModal(name,pop='all'){
+  const d=DIVISIONS.find(x=>x.name===name);if(!d)return;const v=divisionView(d,pop);
+  const body=v.na?`<p class="notice">Not applicable for this population.</p>`:v.suppressed?`<p class="notice">Suppressed: fewer than 10 respondents. Results are hidden to protect anonymity.</p>`:
+    `<div class="modal-stat-grid"><div class="modal-stat"><strong>${v.index}</strong>Sustainability index</div><div class="modal-stat"><strong>${v.n.toLocaleString('en-US')}</strong>Staff (modeled)</div><div class="modal-stat"><strong>${d.participation}%</strong>Assessment participation</div></div>
+    <h3>Concern by category</h3><table class="role-table"><tbody>${CATEGORIES.map((c,i)=>`<tr><td>${safe(c.name)}</td><td><b>${v.concern[i]}</b></td><td>${badge(concernLevel(v.concern[i]))}</td></tr>`).join('')}</tbody></table>`;
+  showModal(name,`<p><span class="badge prio-${d.priority.toLowerCase()}">${safe(d.priority)}</span> ${d.pilot?'<span class="tag">Pilot group</span>':''} <span class="tag">${safe(POPULATIONS[pop].label)}</span></p>${body}<h3>Recommended risk and wellness metrics</h3><p>${safe(d.metrics)}</p><p class="fine">Priority ratings are proposed for the emPower+ assessment, not published Mayo Clinic risk rankings. All values are synthetic.</p>`);
+}
+const MODALS={
+  index:['Workforce Sustainability Index',()=>`<p>A composite of the six measurement categories, weighted by group size. Each category contributes equally; higher is healthier.</p><ul>${CATEGORIES.map(c=>`<li><b>${safe(c.name)}</b>: ${safe(c.measures)}</li>`).join('')}</ul><p class="fine">Risk indicators, not validated predictions.</p>`],
+  heatmap:['Risk by division and category',()=>`<p>Each cell is a concern index from 0 to 100; higher means more concern. Groups with fewer than 10 respondents are suppressed.</p><p><span class="badge lvl-low">Low</span> under 20 · <span class="badge lvl-mod">Moderate</span> 20 to 34 · <span class="badge lvl-high">High</span> 35 and above</p>`],
+  financial:['Financial exposure',()=>`<p>Modeled annual exposure for discussion. These are not Mayo Clinic financial figures; a pilot would replace them with the organization's own cost assumptions.</p><ul>${financial.map(([a,b])=>`<li>${safe(a)}: $${b.toFixed(1)}M</li>`).join('')}</ul>`],
+  insights:['Illustrative recommendations',()=>`<p>Prewritten examples showing how findings could translate into leadership actions.</p>${recs.map((r,i)=>`<h3>${i+1}. ${safe(r[0])}</h3><p>${safe(r[1])} <b>Modeled impact: ${safe(r[2])}</b> <span>${safe(r[3])}</span></p>`).join('')}<p class="fine">Risk indicators, not validated predictions.</p>`],
+  bluezones:['Complementing existing well-being programs',()=>`<p>Mayo Clinic in Florida was recognized as a Blue Zones Approved Worksite in June 2025.</p><p>emPower+ would complement existing well-being initiatives by measuring workforce risk, engagement, retention and sustainability over time.</p>`]
+};
+function openDetails(id){const m=MODALS[id];if(m)showModal(m[0],m[1]())}
+window.openDetails=openDetails;window.divisionModal=divisionModal;
+
+/* ---------- Navigation ---------- */
+let currentSection='overview';
+function navigate(section){
+  if(!NAV.some(n=>n[0]===section))section='overview';
+  currentSection=section;document.body.dataset.section=section;
+  document.querySelectorAll('[data-nav]').forEach(b=>{const on=b.dataset.nav===section;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const item=NAV.find(n=>n[0]===section);
+  el('sectionTitle').textContent=item[2];el('sectionDescription').textContent=item[3];
+  el('sectionBanner').classList.toggle('show',section!=='overview');
+  document.querySelectorAll('[data-sections]').forEach(p=>p.classList.toggle('hide-section',!p.dataset.sections.split(' ').includes(section)));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+window.navigate=navigate;
+
+/* ---------- Wire up ---------- */
+el('navigation').innerHTML=NAV.map(([id,ico,label],i)=>`<button class="nav-item ${i===0?'active':''}" data-nav="${id}" title="${label}"><span class="ico">${ico}</span><span class="nav-text">${label}</span></button>`).join('');
+renderPanels();
 drawPulseTrend(90);
+navigate('overview');
 
-
-let modalReturnFocus; const originalShowModal=showModal; showModal=function(title,html){modalReturnFocus=document.activeElement;originalShowModal(title,html)}; el('modalBackdrop').addEventListener('keydown',e=>{if(e.key==='Tab'){const focusable=[...el('modalBackdrop').querySelectorAll('button,a[href],input,select,[tabindex="0"]')].filter(x=>!x.disabled);if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}); const modalObserver=new MutationObserver(()=>{if(!el('modalBackdrop').classList.contains('show')&&modalReturnFocus){modalReturnFocus.focus();modalReturnFocus=null}});modalObserver.observe(el('modalBackdrop'),{attributes:true,attributeFilter:['class']});document.querySelectorAll('[data-division]').forEach(r=>{r.tabIndex=0;r.setAttribute('aria-label','View '+r.cells[0].textContent+' details');r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.click()}})});
+document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));
+el('backOverview').addEventListener('click',()=>navigate('overview'));
+document.querySelectorAll('[data-trend]').forEach(b=>b.addEventListener('click',()=>drawPulseTrend(+b.dataset.trend)));
+el('modalClose').addEventListener('click',closeModal);
+el('modalBackdrop').addEventListener('click',e=>{if(e.target===el('modalBackdrop'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+el('modalBackdrop').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...el('modalBackdrop').querySelectorAll('button,a[href],input,select,[tabindex="0"]')].filter(x=>!x.disabled);if(!f.length)return;const first=f[0],last=f.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
+function onActivate(node,fn){node.addEventListener('click',fn);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+document.querySelectorAll('[data-kpi]').forEach(k=>onActivate(k,()=>{const i=+k.dataset.kpi,c=CATEGORIES[i],h=categoryHistory(i);showModal(c.name,`<div class="modal-stat-grid"><div class="modal-stat"><strong>${h[12]}</strong>Concern index</div><div class="modal-stat"><strong>${h[0]}</strong>Baseline</div><div class="modal-stat"><strong>${concernLevel(h[12])}</strong>Level</div></div><h3>Key metrics</h3><p>${safe(c.measures)}</p><p class="fine">Organization-wide, weighted by group size. Synthetic data.</p>`)}));
+document.querySelectorAll('[data-rec]').forEach(r=>onActivate(r,()=>{const x=recs[+r.dataset.rec];showModal(x[0],`<p>${safe(x[1])}</p><h3>Modeled impact</h3><p><b>${safe(x[2])}</b> <span>${safe(x[3])}</span></p><p class="fine">Illustrative only. No recommendation engine or workforce data is connected.</p>`)}));
