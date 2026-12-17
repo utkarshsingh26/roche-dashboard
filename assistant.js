@@ -1,99 +1,90 @@
+'use strict';
+/* emPower+ demo assistant. Local answers are built from the synthetic dashboard data in the
+   current language. An optional remote service (config.js) can answer open questions. */
+(()=>{
+const launcher=el('chatLauncher'),windowEl=el('chatWindow'),closeBtn=el('chatClose'),feed=el('chatFeed'),chips=el('chatChips'),form=el('chatForm'),input=el('chatInput');
+const WORKER_URL=window.EMPOWER_CONFIG?.workerUrl||'';
+const es=()=>window.empowerI18n?.language==='es';
+const L=(en,sp)=>es()?sp:en;
+const T=s=>es()?window.empowerI18n.spanish(s):s;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
-(function(){
-  'use strict';
-  const launcher=document.getElementById('chatLauncher');
-  const windowEl=document.getElementById('chatWindow');
-  const close=document.getElementById('chatClose');
-  const feed=document.getElementById('chatFeed');
-  const chips=document.getElementById('chatChips');
-  const form=document.getElementById('chatForm');
-  const input=document.getElementById('chatInput');
-  const suggestions=['What are our biggest risks?','Compare divisions','Explain the $14.7M exposure','What should leadership do?'];
-  function post(message,who){const bubble=document.createElement('div');bubble.className='chat-message '+who;bubble.textContent=message;feed.appendChild(bubble);feed.scrollTop=feed.scrollHeight;}
-  function answer(raw){
-    const q=raw.toLowerCase().replace(/[^a-z0-9%$ .-]/g,' ');
-    if(/hello|^hi$|^hey$|help|what can you/.test(q)) return 'I can explain workforce readiness, compare divisions, break down financial exposure, summarize burnout and retention risks, or suggest leadership actions. Try one of the questions below.';
-    if(/financial|exposure|\$14|money|cost|dollar|budget|turnover cost/.test(q)) return 'Modeled annual workforce exposure: $14.7M.\n• Voluntary turnover: $5.2M\n• Productivity loss: $3.7M\n• Overtime burden: $2.8M\n• Safety incidents: $1.4M\n• Quality deviations: $1.0M\n• Vacancy impact: $0.6M\nThese are fictional estimates for this demonstration.';
-    if(/compare|division|department|team|lowest|highest|ranking|rank/.test(q)) return 'Division readiness snapshot (out of 100):\n• Assay Development: 92\n• Quality & Compliance: 91\n• Clinical Affairs: 90\n• Regulatory Affairs: 89\n• Digital Pathology & AI: 84\n• Commercial & Sales: 82\n• Manufacturing Ops: 81\n• Instrumentation Engineering: 78\n• Field Service Engineering: 74\nField Service Engineering has the lowest simulated readiness and high burnout and turnover risk.';
-    if(/field service|travel/.test(q)) return 'Field Service Engineering has readiness 74/100, with high modeled burnout and turnover risk. Travel intensity is one of the synthetic drivers in the executive alert. A next step would be to review travel scheduling and recovery time.';
-    if(/instrument|engineering|overtime|workload/.test(q)) return 'Instrumentation Engineering: readiness 78/100, burnout risk 27%, engineering utilization 92%, average workweek 46.2 hours, and PTO utilization 62%. The simulated recommendation is to reduce overtime by 12%, add 8 Platform Systems FTEs, and strengthen manager support.';
-    if(/manufactur|factory|oee|yield|shift|production/.test(q)) return 'Manufacturing Operations snapshot: OEE 88%, first-pass yield 97%, schedule adherence 94%, overtime utilization 12%, and absenteeism 3.1%. The synthetic recommendation is to optimize rotating shifts and expand fatigue mitigation.';
-    if(/burnout|risk|concern|alert/.test(q)) return 'The 90-day modeled burnout risk is 18% (down 5 percentage points from the earlier comparison period shown in the demo). Main example drivers: engineering workload, launch pressure, manufacturing overtime, field-service travel, and manager span-of-control. Instrumentation Engineering has a 27% modeled burnout risk.';
-    if(/retain|retention|attrition|talent|leave|quitting/.test(q)) return 'Overall modeled turnover risk is 9%. The talent panel shows workload burden at 72%, manager support at 48%, recognition gaps at 36%, promotion delays at 28%, and compensation compression at 24%. These are fictional risk indicators, not employee-level predictions.';
-    if(/safe|safety|quality|incident|compliance/.test(q)) return 'Safety readiness is 95/100 and quality readiness is 94/100. The demo scorecard shows a recordable incident rate of 0.8, laboratory safety compliance of 94%, and quality compliance of 97%. All values are synthetic.';
-    if(/sleep|stress|wellbeing|wellness|recovery|health/.test(q)) return 'Population wellbeing snapshot: 6.8 hours average sleep, sleep consistency 72/100, HRV 68/100, recovery 71/100, stress load 62/100, and physical activity 74/100. These are aggregated fictional indicators, not real biometric readings.';
-    if(/recognition|reward|engagement|incentive/.test(q)) return 'Employee engagement is 87/100. The simulated incentives panel shows participation of 76%, up 8% versus the prior quarter. Example participation drivers include physical activity (68%), learning (62%), and safety (58%).';
-    if(/action|recommend|suggest|improve|leadership|priority|next step|what should/.test(q)) return 'Three simulated leadership priorities:\n1. Instrumentation: reduce overtime 12%, add 8 FTEs, and improve manager support (modeled +$1.3M annual benefit).\n2. Manufacturing: optimize shifts and expand fatigue mitigation (modeled -18% safety exposure).\n3. Assay Development: share engagement practices with Digital Pathology (modeled +6 readiness points).\nThese are prewritten examples, not AI-generated or validated forecasts.';
-    if(/readiness|index|score|trend|performance/.test(q)) return 'Overall workforce readiness is 89/100, up 3 points compared with the previous month in the demo. The composite includes recovery, resilience, engagement, workload sustainability, workforce stability, safety, innovation, and quality. The chart below the core dashboard offers 30-, 60-, and 90-day synthetic histories.';
-    return 'I can answer questions grounded in this dashboard’s synthetic data, but No live workforce database is connected. Try asking about burnout, division readiness, financial exposure, safety, or leadership recommendations.';
-  }
-  function englishCommand(q){
-    const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    if(/^(mostrar|muestra|seleccionar|selecciona|abrir|abre|filtrar|filtra)\b/.test(t)){
-      if(/todas|resumen/.test(t))return 'show all divisions';
-      for(const d of divisions){const n=window.empowerI18n.spanish(d[0]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(t.includes(n))return 'show '+d[0];}
-    }
-    if(/comparar|compara|comparacion|clasificacion/.test(t))return 'compare divisions';
-    if(/escenario|simulador|ahorro|\broi\b/.test(t))return 'scenario savings';
-    if(/historial|tendencia/.test(t))return 'readiness history';
-    return q;
-  }
-  function spanishAnswer(q){const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const rules=[[/hola|ayuda|buenas/,'hello'],[/financ|exposicion|costo|dinero|14.7/,'financial'],[/servicio tecnico|viaje/,'field service'],[/instrument|ingenier|carga de trabajo/,'instrumentation'],[/produccion|manufactur|turno/,'manufacturing'],[/agotamiento|riesgo|alerta/,'burnout'],[/retencion|rotacion|talento/,'retention'],[/seguridad|calidad|incidente/,'safety'],[/sueno|estres|bienestar|recuperacion|salud/,'wellbeing'],[/reconocimiento|incentivo|compromiso/,'engagement'],[/accion|recomen|direccion|liderazgo|mejorar|deberia/,'leadership'],[/preparacion|indice|puntuacion/,'readiness']];for(const [pattern,english] of rules)if(pattern.test(t))return answer(english);return answer(q);}
-  // OpenAI-powered demo chatbot. The API key stays in the Cloudflare Worker.
-  const WORKER_URL=window.EMPOWER_CONFIG?.workerUrl||''; let activeController=null; let generation=0;
-  const chatHistory=[];
-  let chatBusy=false;
-  async function ask(question){
-    const text=question.trim();
-    if(!text || chatBusy)return;
-    chatBusy=true; const requestGeneration=generation;
-    post(text,'me');
-    input.value='';
-    const sendButton=form.querySelector('button[type="submit"]');
-    input.disabled=true;
-    if(sendButton)sendButton.disabled=true;
-    chips.querySelectorAll('button').forEach(button=>button.disabled=true);
-    const waiting=document.createElement('div');
-    waiting.className='chat-message bot';
-    waiting.textContent='Analyzing dashboard data…';
-    feed.appendChild(waiting);
-    feed.scrollTop=feed.scrollHeight;
-    const controller=new AbortController(); activeController=controller;
-    const timeout=setTimeout(()=>controller.abort(),25000);
-    try {
-      const spanish=window.empowerI18n?.language==='es'; const command=spanish?englishCommand(text):text; const local=window.demoAnalytics?.answer(command); if(local || !WORKER_URL){waiting.remove();post('Local demo analysis: '+(local||(spanish?spanishAnswer(text):answer(text))),'bot');return;}
-      const response=await fetch(WORKER_URL,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:text,language:window.empowerI18n?.language||'en',history:chatHistory.slice(-8),context:window.demoAnalytics?.context()}),
-        signal:controller.signal
-      });
-      if(requestGeneration!==generation)return; const data=await response.json();
-      if(!response.ok)throw new Error(data.error||`Chat service error (${response.status})`);
-      const reply=(typeof data.reply==='string'&&data.reply.trim())?data.reply:'No answer was returned. Please try again.';
-      waiting.remove();
-      post(reply,'bot');
-      chatHistory.push({role:'user',content:text},{role:'assistant',content:reply});
-      if(chatHistory.length>8)chatHistory.splice(0,chatHistory.length-8);
-    } catch(error){
-      waiting.remove();
-      if(requestGeneration!==generation)return; post('AI service unavailable. Local demo fallback: '+(window.demoAnalytics?.answer(window.empowerI18n?.language==='es'?englishCommand(text):text)||(window.empowerI18n?.language==='es'?spanishAnswer(text):answer(text))),'bot');
-    } finally {
-      clearTimeout(timeout);
-      if(requestGeneration!==generation)return; activeController=null; chatBusy=false;
-      input.disabled=false;
-      if(sendButton)sendButton.disabled=false;
-      chips.querySelectorAll('button').forEach(button=>button.disabled=false);
-      if(windowEl.classList.contains('chat-open'))input.focus();
-    }
-  }
-  suggestions.forEach(s=>{const btn=document.createElement('button');btn.type='button';btn.className='chat-chip';btn.textContent=s;btn.addEventListener('click',()=>ask(s));chips.appendChild(btn);});
-  post('Hi! I’m the emPower+ demo assistant. Ask me about workforce risks, division readiness, financial exposure, or recommendations. I use synthetic dashboard data. Local analytics are available offline; an external AI service is optional.','bot');
-  function toggle(open){windowEl.classList.toggle('chat-open',open);launcher.setAttribute('aria-expanded',String(open));if(open) input.focus();else launcher.focus();}
-  launcher.addEventListener('click',()=>toggle(!windowEl.classList.contains('chat-open')));
-  document.getElementById('headerChatButton').addEventListener('click',()=>toggle(!windowEl.classList.contains('chat-open')));
-  close.addEventListener('click',()=>toggle(false));
-  form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&windowEl.classList.contains('chat-open'))toggle(false);});
-  document.getElementById('demoLogout').addEventListener('click',()=>{generation++;activeController?.abort();activeController=null;chatBusy=false;input.disabled=false;form.querySelector('button[type=submit]').disabled=false;chips.querySelectorAll('button').forEach(b=>b.disabled=false);windowEl.classList.remove('chat-open');launcher.setAttribute('aria-expanded','false');chatHistory.length=0;feed.replaceChildren();post('Hi! I’m the emPower+ demo assistant. Ask me about workforce risks, division readiness, financial exposure, or recommendations. I use synthetic dashboard data. Local analytics are available offline; an external AI service is optional.','bot');});
+const DIVISION_KEYS=[[/emergenc|urgencia|\bed\b/,0],[/nurs|enfermer/,1],[/\bicu\b|critical|intensiv|critico/,2],[/surg|periop|cirug|quirurg/,3],[/oncol|hemato/,4],[/transplant|traspl/,5],[/neuro/,6],[/internal|interna|specialty clinic|clinicas/,7],[/diagnos|allied|aliad/,8],[/admin|support|apoyo/,9]];
+const SECTION_KEYS=[[/pilot|piloto/,'pilot'],[/privacy|privacidad|method|metodo|data &|datos/,'methods'],[/financ/,'financial'],[/retention|retencion/,'retention'],[/pressure|presion/,'pressure'],[/wellness|bienestar/,'wellness'],[/organizational|organizacional/,'org'],[/action|accion/,'actions'],[/division/,'divisions'],[/overview|resumen/,'overview']];
+
+function divisionLine(v){return `${T(v.name)}: ${L('index','índice')} ${v.index}/100, ${T(indexLevel(v.index)).toLowerCase()}`}
+function ranked(){return DIVISIONS.map(d=>divisionView(d,window.demoAnalytics.population)).filter(v=>!v.na&&!v.suppressed).sort((a,b)=>a.index-b.index)}
+
+/* Commands that change the dashboard always run locally. */
+function command(q){
+  if(!/^(show|open|select|filter|go to|mostrar|muestra|muestrame|abrir|abre|ver|seleccionar|selecciona|filtrar|filtra|ir a)\b/.test(q))return null;
+  if(/resident|fellow|residente/.test(q)){window.demoAnalytics.setPopulation('residents');navigate('divisions');return L('Showing residents and fellows, analyzed separately. Groups with fewer than 10 respondents are suppressed.','Se muestran residentes y becarios, analizados por separado. Los grupos con menos de 10 participantes se ocultan.')}
+  if(/nonclinical|non-clinical|no clinic/.test(q)){window.demoAnalytics.setPopulation('nonclinical');navigate('divisions');return L('Showing the nonclinical workforce.','Se muestra el personal no clínico.')}
+  if(/clinical|clinic/.test(q)&&!/specialty|clinicas de/.test(q)){window.demoAnalytics.setPopulation('clinical');navigate('divisions');return L('Showing the clinical workforce.','Se muestra el personal clínico.')}
+  if(/all staff|everyone|todo el personal|todos/.test(q)){window.demoAnalytics.setPopulation('all');navigate('overview');return L('Showing all staff.','Se muestra todo el personal.')}
+  for(const [re,i] of DIVISION_KEYS)if(re.test(q)){const v=divisionView(DIVISIONS[i],window.demoAnalytics.population);navigate('divisions');divisionModal(v.name,window.demoAnalytics.population);const popName=POPULATIONS[window.demoAnalytics.population].label;return v.na?L(`${v.name} has no group in the current population (${popName}). Switch to All staff to see it.`,`${T(v.name)} no tiene grupo en la población actual (${T(popName)}). Cambie a Todo el personal para verlo.`):v.suppressed?L(`${v.name} is suppressed for ${popName}: fewer than ${MIN_GROUP} respondents.`,`${T(v.name)} está oculto para ${T(popName)}: menos de ${MIN_GROUP} participantes.`):divisionLine(v)+'.'}
+  for(const [re,s] of SECTION_KEYS)if(re.test(q)){navigate(s);return L('Opened ','Se abrió ')+T(NAV.find(n=>n[0]===s)[2])+'.'}
+  return null;
+}
+
+/* Informational answers, used offline or when the remote service is unavailable. */
+function answer(q){
+  const r=ranked(),org=orgConcern(window.demoAnalytics.population),idx=orgIndex(window.demoAnalytics.population),hist=indexHistory();
+  if(/^(hi|hello|hey|hola|buenas)\b|help|ayuda|what can you|que puedes/.test(q))return L('I can explain where workforce risk is concentrated, how well-being is changing, the pilot plan, privacy controls, retention, operational pressure, and the financial scenario. You can also say "Show Nursing Services" or "Show residents".','Puedo explicar dónde se concentra el riesgo laboral, cómo cambia el bienestar, el plan piloto, los controles de privacidad, la retención, la presión operativa y el escenario financiero. También puede decir "Mostrar Servicios de Enfermería" o "Mostrar residentes".');
+  if(/privacy|privacidad|anonym|anonim|confiden|minimum|minimo|niosh|wellbq|survey|encuesta|collect|recopil/.test(q))return L(`Participation is voluntary and confidential. Results are reported only for groups of ${MIN_GROUP} or more, and individual responses are never shown to leadership. Survey items would draw on the CDC/NIOSH Worker Well-Being Questionnaire (WellBQ). Data is organized in three levels: individual (confidential), divisional (aggregated) and enterprise.`,`La participación es voluntaria y confidencial. Los resultados solo se muestran para grupos de ${MIN_GROUP} o más, y la dirección nunca ve respuestas individuales. Las preguntas se basarían en el Cuestionario de Bienestar del Trabajador de CDC/NIOSH (WellBQ). Los datos se organizan en tres niveles: individual (confidencial), divisional (agregado) y empresarial.`);
+  if(/pilot|piloto|90.day|90 dias|baseline|linea base|milestone|hito/.test(q))return L('Proposed pilot: Emergency Medicine, Nursing, Critical Care, Oncology, and Administrative & Support as a nonclinical comparison group. Build a baseline over the first 30 days, monitor monthly, and evaluate early trends at 90 days. These are proposed milestones, not Mayo Clinic requirements.','Piloto propuesto: Medicina de Emergencias, Enfermería, Cuidados Críticos, Oncología y Servicios Administrativos y de Apoyo como grupo de comparación no clínico. Establecer una línea base en los primeros 30 días, monitorear mensualmente y evaluar tendencias tempranas a los 90 días. Son hitos propuestos, no requisitos de Mayo Clinic.');
+  if(/scenario|escenario|simulat|simulador|saving|ahorro|\broi\b/.test(q)){const s=window.demoAnalytics.savings(),c=window.demoAnalytics.cost();return L(`Current scenario: gross savings $${s.toFixed(2)}M, net savings $${(s-c).toFixed(2)}M against $${window.demoAnalytics.total.toFixed(1)}M modeled exposure. Adjust it in Financial Impact. Proportional illustrative math, not a forecast.`,`Escenario actual: ahorro bruto $${s.toFixed(2)}M, ahorro neto $${(s-c).toFixed(2)}M frente a una exposición modelada de $${window.demoAnalytics.total.toFixed(1)}M. Ajústelo en Impacto financiero. Cálculo proporcional ilustrativo, no un pronóstico.`)}
+  if(/financ|exposure|exposicion|cost|costo|dollar|dinero|\$/.test(q))return L('Modeled annual exposure (example, not Mayo Clinic data):\n','Exposición anual modelada (ejemplo, no son datos de Mayo Clinic):\n')+financial.map(([a,b])=>`• ${T(a)}: $${b.toFixed(1)}M`).join('\n')+`\n${L('Total','Total')}: $${window.demoAnalytics.total.toFixed(1)}M`;
+  if(/intervention|intervencion|what works|que funciona|associated|asociad/.test(q))return L('In this synthetic view, groups where more than 40% of staff join an intervention show about 3 points more improvement in the sustainability index. That is an association, not proof of cause; the pilot is designed to test it.','En esta vista sintética, los grupos donde más del 40% del personal participa en una intervención muestran unos 3 puntos más de mejora en el índice de sostenibilidad. Es una asociación, no una prueba de causa; el piloto está diseñado para comprobarlo.');
+  if(/trend|tendencia|chang|cambi|improv|mejor|over time|history|historial/.test(q))return L(`The Workforce Sustainability Index is ${idx}/100, up ${hist[12]-hist[0]} points since baseline (synthetic). Operational Pressure concern fell from ${categoryHistory(4)[0]} to ${org[4]}.`,`El Índice de Sostenibilidad Laboral es ${idx}/100, ${hist[12]-hist[0]} puntos más que en la línea base (sintético). La preocupación por presión operativa bajó de ${categoryHistory(4)[0]} a ${org[4]}.`);
+  if(/compare|compar|rank|clasific|lowest|highest|vulnerab|concentrat|concentr|division|where|donde|risk|riesgo|biggest|mayor/.test(q))return L('Groups ranked by sustainability index (lowest first):\n','Grupos ordenados por índice de sostenibilidad (menor primero):\n')+r.map(v=>'• '+divisionLine(v)).join('\n')+'\n'+L(`Highest-concern category organization-wide: ${CATEGORIES[org.indexOf(Math.max(...org))].name}.`,`Categoría de mayor preocupación en la organización: ${T(CATEGORIES[org.indexOf(Math.max(...org))].name)}.`);
+  if(/pressure|presion|overtime|horas extra|staffing|dotacion|schedul|turno|horario/.test(q))return L(`Operational Pressure is the highest-concern category (${org[4]}/100). Nursing: 16.8 overtime hours per FTE per month, 54% rate staffing adequacy favorably. Emergency Medicine: 52% report high scheduling stress.`,`La presión operativa es la categoría de mayor preocupación (${org[4]}/100). Enfermería: 16.8 horas extra por FTE al mes; el 54% califica favorablemente la dotación de personal. Medicina de Emergencias: el 52% reporta alto estrés por horarios.`);
+  if(/retain|retention|retencion|turnover|rotacion|leave|quit|renunc|intention|intencion/.test(q))return L(`Turnover intention is ${RETENTION.intention}% and 84% intend to remain for 12 months. Top reasons staff consider leaving: workload & staffing (68%), scheduling instability (54%), leadership support (41%).`,`La intención de rotación es del ${RETENTION.intention}% y el 84% planea quedarse 12 meses. Principales motivos para considerar irse: carga de trabajo y dotación (68%), inestabilidad de horarios (54%), apoyo del liderazgo (41%).`);
+  if(/safety|seguridad|trust|confianza|leadership support|cohesion|organizational|organizacional/.test(q))return L('Organizational health (favorable responses): psychological safety 71%, leadership support 68%, organizational trust 66%, team cohesion 77%.','Salud organizacional (respuestas favorables): seguridad psicológica 71%, apoyo del liderazgo 68%, confianza organizacional 66%, cohesión del equipo 77%.');
+  if(/engag|compromiso|particip|blue zones/.test(q))return L(`Assessment participation is ${ENGAGEMENT.participation}% and intervention participation 41%. emPower+ would complement Mayo Clinic Florida's existing well-being work, including its Blue Zones Approved Worksite recognition (June 2025).`,`La participación en la evaluación es del ${ENGAGEMENT.participation}% y en intervenciones del 41%. emPower+ complementaría el trabajo de bienestar existente de Mayo Clinic Florida, incluido su reconocimiento como Blue Zones Approved Worksite (junio de 2025).`);
+  if(/burnout|agotamiento|stress|estres|wellness|bienestar|exhaust|fatigue|fatiga|well-being|wellbeing/.test(q))return L('Well-being snapshot: 31% report elevated emotional exhaustion and 27% high perceived stress. Psychological well-being 72/100, resilience 74/100. Critical Care reports the highest moral distress (38%).','Resumen de bienestar: el 31% reporta agotamiento emocional elevado y el 27% estrés percibido alto. Bienestar psicológico 72/100, resiliencia 74/100. Cuidados Críticos reporta la mayor angustia moral (38%).');
+  if(/recommend|recomend|action|accion|what should|que deberia|next step|siguiente paso|leadership|liderazgo/.test(q))return L('Illustrative priorities:\n','Prioridades ilustrativas:\n')+recs.map((x,i)=>`${i+1}. ${T(x[0])}: ${T(x[1])} (${x[2]} ${T(x[3]).toLowerCase()})`).join('\n')+'\n'+L('Prewritten examples, not validated forecasts.','Ejemplos predefinidos, no pronósticos validados.');
+  if(/index|indice|score|puntuacion|sustainab|sostenib/.test(q))return L(`The Workforce Sustainability Index is ${idx}/100, a composite of six categories weighted by group size. Higher is healthier.`,`El Índice de Sostenibilidad Laboral es ${idx}/100, un compuesto de seis categorías ponderado por tamaño de grupo. Más alto es más saludable.`);
+  return null;
+}
+const fallback=()=>L('I answer from the synthetic dashboard data only; no live workforce database is connected. Try asking about vulnerabilities, trends, the pilot, privacy, retention, or the financial scenario.','Respondo solo con los datos sintéticos del panel; no hay ninguna base de datos laboral conectada. Pruebe a preguntar por vulnerabilidades, tendencias, el piloto, la privacidad, la retención o el escenario financiero.');
+
+function post(message,who){const b=document.createElement('div');b.className='chat-message '+who;b.textContent=message;feed.appendChild(b);feed.scrollTop=feed.scrollHeight;return b}
+function greet(){feed.replaceChildren();post(L('Hi! I’m the emPower+ demo assistant. Ask where workforce risk is concentrated, how well-being is changing, or about the pilot plan. I use synthetic data only.','¡Hola! Soy el asistente de demostración de emPower+. Pregunte dónde se concentra el riesgo laboral, cómo cambia el bienestar o por el plan piloto. Solo uso datos sintéticos.'),'bot')}
+function renderChips(){chips.replaceChildren();[['Where is risk concentrated?','¿Dónde se concentra el riesgo?'],['How is well-being changing?','¿Cómo cambia el bienestar?'],['Explain the pilot plan','Explique el plan piloto'],['How is privacy protected?','¿Cómo se protege la privacidad?']].forEach(([en,sp])=>{const b=document.createElement('button');b.type='button';b.className='chat-chip';b.textContent=L(en,sp);b.addEventListener('click',()=>ask(b.textContent));chips.appendChild(b)})}
+
+const history=[];let busy=false,generation=0,controller=null;
+function setBusy(on){busy=on;input.disabled=on;form.querySelector('button[type=submit]').disabled=on;chips.querySelectorAll('button').forEach(b=>b.disabled=on)}
+async function ask(raw){
+  const text=raw.trim();if(!text||busy)return;
+  post(text,'me');input.value='';
+  const q=norm(text),cmd=command(q);
+  if(cmd){post(cmd,'bot');return}
+  const local=answer(q);
+  if(!WORKER_URL){post(local||fallback(),'bot');return}
+  setBusy(true);const gen=generation;const waiting=post(L('Analyzing dashboard data…','Analizando los datos del panel…'),'bot');
+  controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
+  try{
+    const res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({message:text,language:es()?'es':'en',history:history.slice(-8),context:window.demoAnalytics.context()})});
+    if(gen!==generation)return;
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||'status '+res.status);
+    const reply=typeof data.reply==='string'&&data.reply.trim()?data.reply:(local||fallback());
+    waiting.remove();post(reply,'bot');
+    history.push({role:'user',content:text},{role:'assistant',content:reply});if(history.length>8)history.splice(0,history.length-8);
+  }catch{
+    if(gen!==generation)return;
+    waiting.remove();post(L('AI service unavailable. Local answer: ','Servicio de IA no disponible. Respuesta local: ')+(local||fallback()),'bot');
+  }finally{clearTimeout(timer);if(gen===generation){controller=null;setBusy(false);if(windowEl.classList.contains('chat-open'))input.focus()}}
+}
+
+function toggle(open){windowEl.classList.toggle('chat-open',open);launcher.setAttribute('aria-expanded',String(open));if(open)input.focus();else launcher.focus()}
+launcher.addEventListener('click',()=>toggle(!windowEl.classList.contains('chat-open')));
+el('headerChatButton').addEventListener('click',()=>toggle(!windowEl.classList.contains('chat-open')));
+closeBtn.addEventListener('click',()=>toggle(false));
+form.addEventListener('submit',e=>{e.preventDefault();ask(input.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&windowEl.classList.contains('chat-open'))toggle(false)});
+el('demoLogout').addEventListener('click',()=>{generation++;controller?.abort();controller=null;setBusy(false);windowEl.classList.remove('chat-open');launcher.setAttribute('aria-expanded','false');history.length=0;greet()});
+document.addEventListener('empower:language',()=>{renderChips();if(feed.children.length<=1)greet()});
+renderChips();greet();
 })();
