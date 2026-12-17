@@ -139,7 +139,7 @@ function renderPanels(){
   const worstCategory=CATEGORIES[org.indexOf(Math.max(...org))];
 
   // Overview banner and leadership questions
-  el('scopeBanner').innerHTML=`<span class="scope-icon">ⓘ</span><div><strong>Illustrative full-program view at the 90-day review.</strong> <span>The proposed pilot begins with five workforce groups. All figures are synthetic.</span></div><button class="outline-btn" onclick="navigate('pilot')">View pilot plan</button>`;
+  renderSummary();
   el('questions').innerHTML=[
     ['Where are our workforce vulnerabilities concentrated?',`<span class="q-figure">${high.length}</span><span>of 10 groups at high concern</span>`,high.map(r=>`<span class="chip">${safe(r.name)}</span>`).join(''),'divisions'],
     ['How is employee well-being changing?',`<span class="q-figure">+${gain}</span><span>index points since baseline</span>`,`<span class="chip">Highest-concern category</span><span class="chip strong">${safe(worstCategory.name)}</span>`,'wellness'],
@@ -185,6 +185,41 @@ function renderPanels(){
   const pilotValue={'Emergency Medicine':'Understand high-intensity clinical workforce stress','Nursing Services':'Evaluate staffing, retention, and workforce sustainability','Intensive Care / Critical Care':'Assess high-acuity workforce well-being','Oncology & Hematology':'Understand long-term emotional demands','Administrative & Support Services':'Establish a nonclinical comparison population'};
   el('pilotGroups').innerHTML=DIVISIONS.filter(d=>d.pilot).map(d=>{const v=divisionView(d);return `<div class="pilot-card"><div class="pilot-name">${safe(d.name)}</div><p>${safe(pilotValue[d.name])}</p><div class="pilot-stats"><span><b>${v.index}</b><small>Index</small></span><span><b>${d.participation}%</b><small>Participation</small></span><span><b>${d.n.toLocaleString('en-US')}</b><small>Staff (modeled)</small></span></div></div>`}).join('');
 }
+
+/* ---------- Executive summary (rendered in the selected language) ---------- */
+function renderSummary(){
+  const sp=window.empowerI18n?.language==='es',L=(en,es)=>sp?es:en,T=x=>sp?window.empowerI18n.spanish(x):x;
+  const org=orgConcern(),idx=orgIndex(),hist=indexHistory(),gain=idx-hist[0];
+  const ranked=reportable().sort((a,b)=>a.index-b.index),high=ranked.filter(r=>r.index<70);
+  const topCat=org.indexOf(Math.max(...org)),total=financial.reduce((s,x)=>s+x[1],0),biggest=financial.reduce((a,b)=>b[1]>a[1]?b:a);
+  const staff=DIVISIONS.reduce((s,d)=>s+d.n,0).toLocaleString(sp?'es-US':'en-US');
+  const pressureTop=DIVISIONS.filter(d=>d.concern.indexOf(Math.max(...d.concern))===4).length;
+  const worse=CATEGORIES.filter((_,i)=>{const h=categoryHistory(i);return h[12]>h[0]});
+  const roles=[...ROLES.clinical,...ROLES.nonclinical],lowRole=roles.reduce((a,b)=>b[2]<a[2]?b:a);
+  const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+L(' and ',' y ')+a.at(-1);
+  const names=list(high.map(r=>T(r.name)));
+  const metrics=[
+    [L('Sustainability index','Índice de sostenibilidad'),`${idx}<small>/100</small>`,`▲ +${gain} ${L('since baseline','desde la línea base')}`,'up'],
+    [L('Groups at high concern','Grupos con preocupación alta'),`${high.length}<small> ${L('of','de')} 10</small>`,L('Index below 70','Índice menor de 70'),''],
+    [L('Top concern','Mayor preocupación'),T(CATEGORIES[topCat].name),`${org[topCat]}/100 ${L('concern','de preocupación')}`,'','text'],
+    [L('Turnover intention','Intención de rotación'),`${RETENTION.intention}%`,L('84% intend to stay 12 months','84% planea quedarse 12 meses'),''],
+    [L('Assessment participation','Participación en la evaluación'),`${ENGAGEMENT.participation}%`,L('Voluntary, confidential','Voluntaria y confidencial'),''],
+    [L('Modeled annual exposure','Exposición anual modelada'),`$${total.toFixed(1)}M`,L('Example, not Mayo data','Ejemplo, no son datos de Mayo'),'']
+  ];
+  const findings=[
+    L(`Operational Pressure is the highest-concern category in ${pressureTop} of 10 groups.`,`La presión operativa es la categoría de mayor preocupación en ${pressureTop} de 10 grupos.`),
+    worse.length?L(`${list(worse.map(c=>c.name))} is the only category that worsened since baseline.`,`${list(worse.map(c=>T(c.name)))} es la única categoría que empeoró desde la línea base.`):L('Every category improved since baseline.','Todas las categorías mejoraron desde la línea base.'),
+    L(`${lowRole[0]} have the lowest index of any role (${lowRole[2]}); they are analyzed separately.`,`${T(lowRole[0])} tienen el índice más bajo de todos los roles (${lowRole[2]}); se analizan por separado.`)
+  ];
+  el('execSummary').innerHTML=`<div class="summary-head"><div><span class="summary-kicker">${L('Executive summary','Resumen ejecutivo')}</span><span class="summary-meta">${L('Week 13 · 90-day review · synthetic data','Semana 13 · revisión de 90 días · datos sintéticos')}</span></div><button class="outline-btn small" type="button" onclick="navigate('pilot')">${L('View pilot plan','Ver plan piloto')}</button></div>
+  <p class="summary-lead">${L(`Workforce sustainability across 10 groups (${staff} modeled staff) is <b>${idx}/100</b>, up ${gain} points since baseline. Risk is concentrated in <b>${names}</b>, where Operational Pressure is the leading concern. Modeled annual exposure is <b>$${total.toFixed(1)}M</b>, led by ${biggest[0].toLowerCase()} ($${biggest[1].toFixed(1)}M).`,
+    `La sostenibilidad laboral en 10 grupos (${staff} empleados modelados) es de <b>${idx}/100</b>, ${gain} puntos más que en la línea base. El riesgo se concentra en <b>${names}</b>, donde la presión operativa es la principal preocupación. La exposición anual modelada es de <b>$${total.toFixed(1)}M</b>, encabezada por ${T(biggest[0]).toLowerCase()} ($${biggest[1].toFixed(1)}M).`)}</p>
+  <div class="summary-metrics">${metrics.map(([l,v,s,c,k=''])=>`<div class="summary-metric"><span>${l}</span><strong class="${k}">${v}</strong><small class="${c}">${s}</small></div>`).join('')}</div>
+  <div class="summary-cols"><div><h3>${L('Key findings','Hallazgos clave')}</h3><ul>${findings.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+  <div><h3>${L('Recommended next steps','Próximos pasos recomendados')}</h3><ul>${recs.map(r=>`<li><b>${T(r[0])}:</b> ${T(r[1])}</li>`).join('')}<li>${L('Decide on expansion to all 10 groups at the Day 90 review.','Decidir la ampliación a los 10 grupos en la revisión del día 90.')}</li></ul></div></div>
+  <p class="summary-note">${L('Illustrative full-program view. The proposed pilot begins with five workforce groups. Indicators show risk, not validated predictions.','Vista ilustrativa del programa completo. El piloto propuesto comienza con cinco grupos laborales. Los indicadores muestran riesgo, no predicciones validadas.')}</p>`;
+}
+document.addEventListener('empower:language',renderSummary);
 
 /* ---------- Trend chart ---------- */
 function drawPulseTrend(days){
