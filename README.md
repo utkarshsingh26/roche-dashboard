@@ -1,37 +1,42 @@
-# emPower+ @Mayo Clinic — English / Spanish demo
+# emPower+ · Workforce Sustainability Intelligence (concept demo for Mayo Clinic Florida)
 
-Use the language selector in the upper-right corner to switch between English and Español. It updates the interface without reloading and stores the preference in local storage when available. Filters, scenario inputs and action selections are retained when switching languages. The local assistant understands common Spanish questions; external AI requests include a `language` field, which the optional Worker must honor. The translation catalog is in `translations.js` and the switch is implemented in `i18n.js`.
-
-Deploy all files and the `assets` folder together to the existing GitHub Pages publishing directory. No build step is required. Mayo Clinic is used as a demonstration label; this is not an official Mayo Clinic product, and the inherited divisions and data are fictional, not a description of its organizational structure. The former Roche geographic image was replaced with an illustrative regional snapshot. No official Mayo Clinic logo is included.
-
-
-Static, synthetic-data demonstration. No build step or third-party dependencies.
+A static concept demo, prepared by LifeSpan Digital Health for Mayo Clinic Florida (Jacksonville). **All figures are synthetic.** This is not a Mayo Clinic product. The ten divisions are proposed measurement groups, not Mayo Clinic's reporting structure, and the priority ratings are proposed for the emPower+ assessment, not published Mayo Clinic risk rankings. No Mayo Clinic logo is used.
 
 ## Run
 
-Extract all files into one folder. Open `index.html` or run `python3 -m http.server 8000` in that folder and visit `http://localhost:8000`. For GitHub Pages, publish the contents of this folder (including assets) in the site's publishing directory. Choose **Enter demonstration**. The demo is public, not authenticated.
+No build step and no dependencies. Open `index.html`, or run `python3 -m http.server 8000` in this folder and visit `http://localhost:8000`. For GitHub Pages, publish the folder contents. Choose **Enter demonstration**. This demo entry is not authentication.
 
-## Structure
+## What it shows
 
-- `index.html`: dashboard shell and legacy domain panels
-- `styles.css`: responsive presentation
-- `dashboard.js`: original synthetic datasets, charts and navigation
-- `analytics.js`: decision workspace, division scope, historical chart, scenario modeling, local action tracker and CSV export
-- `assistant.js`: deterministic local answers, dashboard commands, optional remote model and request cancellation
-- `entry.js`: demonstration-only entry state
-- `config.js`: optional remote assistant URL; never place secrets in this file
-- `assets/`: extracted illustrations
+- **Executive Overview**: three leadership questions (where vulnerabilities are concentrated, how well-being is changing, which interventions are associated with improvement), six measurement-category tiles, the Workforce Sustainability Index, a division × category heatmap, a 30/60/90-day trend, financial exposure and illustrative recommendations.
+- **Division Insights**: ten workforce groups with priority (Critical, High, Essential), pilot flags, population filter (all staff, clinical, nonclinical, residents & fellows analyzed separately), role breakdown, and groups under 10 respondents suppressed.
+- **Workforce Wellness, Operational Pressure, Sustainability & Retention, Organizational Health**: survey-based measures plus Emergency Medicine, Nursing and Critical Care spotlights.
+- **Financial Impact**: modeled exposure (an example, not Mayo Clinic data) and a proportional scenario simulator.
+- **Pilot Plan**: five pilot groups, with a 30-day baseline, monthly monitoring and 90-day review.
+- **Leadership Actions**: recommendations and a tracker saved in this browser only.
+- **Data & Privacy**: three reporting levels, privacy controls, a preview of the metrics matrix, and sources.
+
+## Files
+
+- `index.html`: page structure and panel shells
+- `styles.css`: layout and visual style
+- `dashboard.js`: synthetic data, calculations, panels, navigation and modals. Edit the data here.
+- `analytics.js`: population filter, heatmap, division table, scenario simulator, action tracker, CSV export
+- `assistant.js`: local bilingual assistant and optional remote service
+- `translations.js` and `i18n.js`: English/Spanish switch
+- `entry.js`: demo entry gate
+- `config.js`: optional remote assistant URL. Never put secrets here.
+
+All headline numbers are calculated from the division data in `dashboard.js`, including the index, category tiles, trend, deltas and question cards, so they stay consistent when you change it. If you add or change visible English text, add a matching entry to `translations.js`.
 
 ## Assistant
 
-Local mode works without an API key. Example questions: `Compare divisions`, `Show Field Service Engineering`, `Show all divisions`, `What are the scenario savings?`, `Show readiness history`.
+Local mode needs no API key and answers in the selected language. Example questions: `Where is risk concentrated?`, `How is well-being changing?`, `Explain the pilot plan`, `How is privacy protected?`. Example commands: `Show Nursing Services`, `Show residents`, `Show all staff`, `Show pilot`. Commands always run locally.
 
-To enable remote answers, configure `workerUrl` in `config.js` only after securing the backend. It receives a POST containing `message`, `history`, and `context` (synthetic data and current workspace state), and should return `{ "reply": "..." }`. Existing Workers may ignore the new context field until updated. The remote service must enforce its own authentication, authorization, allowed origins, rate limits, request size limits and server-side API-key protection. It has not been modified or tested here. Recognized local analytical commands run deterministically regardless of remote availability.
+To enable remote answers, set `workerUrl` in `config.js` only after securing the backend. It receives a POST with `message`, `language`, `history` and `context` (synthetic data and current view) and should return `{ "reply": "..." }`. The service must enforce its own authentication, allowed origins, rate and size limits, and keep API keys server-side.
 
-## Limitations and assumptions
+## Sources
 
-All values are fictional. Division filtering applies to the decision workspace; the original panels, trend series and financial scenario are organization-wide. The original geographic map remains an illustration. The simulator assumes independent proportional cost reductions, subtracts the entered annual intervention cost for net savings, and calculates ROI as net savings / intervention cost. It is not a validated prediction or causal model. Action status and owner roles are saved locally, not shared across users. No actual employee data should be entered. Recommendations remain illustrative. No live HR connection, predictive model, production SSO, shared persistence or AI-generated chart tool is implemented.
-
-## Verification
-
-JavaScript syntax checked with Node. Chromium smoke test using inlined copies of the HTML/CSS/JS passed demo entry, division filtering, scenario arithmetic, owner/status UI, local chat command, navigation and legacy panel expansion, with no page errors. Browser policy prevented direct file and localhost navigation, so deployment, asset loading, storage persistence and the optional remote endpoint still need verification on the target host.
+- Mayo Clinic News Network, "Mayo Clinic in Florida marks 40 years": nearly 12,000 staff across 50 specialty areas
+- Mayo Clinic News Network, "Mayo Clinic in Florida recognized as a Blue Zones Approved Worksite" (June 2025)
+- CDC/NIOSH Worker Well-Being Questionnaire (WellBQ)
