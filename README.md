@@ -23,6 +23,7 @@ No build step and no dependencies. Open `index.html`, or run `python3 -m http.se
 - `dashboard.js`: synthetic data, calculations, panels, navigation and modals. Edit the data here.
 - `analytics.js`: population filter, heatmap, division table, scenario simulator, action tracker, CSV export
 - `assistant.js`: local bilingual assistant and optional remote service
+- `whatif.js`: what-if scenarios with in-chat charts, recalculated from the data in `dashboard.js`
 - `translations.js` and `i18n.js`: English/Spanish switch
 - `entry.js`: demo entry gate
 - `config.js`: optional remote assistant URL. Never put secrets here.
@@ -32,6 +33,8 @@ All headline numbers are calculated from the division data in `dashboard.js`, in
 ## Assistant
 
 Local mode needs no API key and answers in the selected language. Example questions: `Where is risk concentrated?`, `How is well-being changing?`, `Explain the pilot plan`, `How is privacy protected?`. Example commands: `Show Nursing Services`, `Show residents`, `Show all staff`, `Show pilot`. Commands always run locally.
+
+What-if scenarios (the "What-if scenarios ▸" chip, or typed) also run locally and draw a chart in the chat: Nursing overtime cut (any %), Operational Pressure falling N points in every group, what it would take for Emergency Medicine to reach 70, turnover and agency cuts with a program cost (this one also sets the Financial Impact simulator), and expanding the pilot to all 10 groups. The overtime scenario assumes Nursing accounts for 55% of the modeled overtime premium. All are proportional, illustrative calculations on synthetic data.
 
 To enable remote answers, set `workerUrl` in `config.js` only after securing the backend. It receives a POST with `message`, `language`, `history` and `context` (synthetic data and current view) and should return `{ "reply": "..." }`. The service must enforce its own authentication, allowed origins, rate and size limits, and keep API keys server-side.
 
