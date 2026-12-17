@@ -1,86 +1,230 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="emPower+ Mayo Clinic workforce readiness dashboard demonstration, using synthetic data." />
-<title>emPower+ @Mayo Clinic — Workforce Intelligence Dashboard (Demo)</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="emPower+ workforce sustainability intelligence concept demo prepared for Mayo Clinic Florida, using synthetic data.">
+<title>emPower+ Workforce Sustainability Intelligence (Concept Demo)</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="language-control"><label for="languageSelect">Language / Idioma</label><select id="languageSelect" aria-label="Language / Idioma"><option value="en">English</option><option value="es">Español</option></select></div>
-<section class="login-screen" id="loginScreen" aria-label="Dashboard demo sign in">
+<div class="language-control"><label for="languageSelect">Language / Idioma</label><select id="languageSelect"><option value="en">English</option><option value="es">Español</option></select></div>
+
+<section class="login-screen" id="loginScreen" aria-label="Demo entry">
   <form class="login-shell" id="demoLoginForm" autocomplete="off">
-    <div class="login-brand"><span class="blue">emPower</span><span class="plus">+</span> @Mayo Clinic</div>
-    <p class="login-subtitle">Workforce Intelligence &amp; Readiness Command Center</p>
-    <h1>Workforce intelligence demo</h1>
-    <p class="login-desc">Explore the Mayo Clinic demonstration dashboard.</p>
+    <div class="login-brand"><span class="blue">emPower</span><span class="plus">+</span></div>
+    <p class="login-subtitle">Workforce Sustainability Intelligence</p>
+    <h1>Concept demonstration</h1>
+    <p class="login-desc">Prepared by LifeSpan Digital Health for Mayo Clinic Florida, Jacksonville.</p>
     <p class="login-desc">Explore fictional, aggregated workforce metrics. No account or personal information is required.</p>
     <button class="login-submit" type="submit">Enter demonstration</button>
-    <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
-    <p class="login-notice">Demonstration only · All information is synthetic. This public demo is not an authenticated environment. Never enter real employee information.</p>
+    <p class="login-notice">All information is synthetic. This is not a Mayo Clinic product, and the divisions are proposed measurement groups, not Mayo Clinic's reporting structure. Never enter real employee information.</p>
   </form>
 </section>
 
 <div class="app">
 <aside class="sidebar">
-  <div class="brand-cell"><div class="mayo-wordmark" aria-label="Mayo Clinic">MAYO<br>CLINIC</div></div>
+  <div class="brand-cell"><div class="brand-wordmark">em<span>Power</span><b>+</b></div></div>
   <nav class="nav" id="navigation" aria-label="Dashboard sections"></nav>
-  <div class="sidebar-art"><div class="pitch">Advancing healthcare.<br>Empowering people.</div><div class="locations">Mayo Clinic<br>Workforce Health<br>Illustrative demonstration</div></div>
+  <div class="sidebar-art"><div class="pitch">Measurable workforce intelligence.</div><div class="locations">Prepared for Mayo Clinic Florida<br>Jacksonville<br>Concept demonstration</div></div>
 </aside>
+
 <div class="main">
-<header class="topbar"><div class="headline"><div><div class="app-title">em<span>Power</span><b>+</b> <span style="color:#072c60;font-size:.75em;letter-spacing:-1px">@Mayo Clinic</span></div><div class="app-sub">People. Health. Innovation. A Healthier Workforce for a Brighter Tomorrow.</div></div><div class="title-divider"></div><div><div class="division-title">Workforce Health</div><div class="division-sub">North America &nbsp;|&nbsp; Workforce Intelligence &amp; Readiness Command Center</div></div></div><div class="top-right"><button class="header-chat-btn" id="headerChatButton" type="button" aria-controls="chatWindow" aria-label="Open emPower assistant">✦ Ask emPower+</button><button class="demo-logout" id="demoLogout" type="button" title="Sign out of demo">Sign out</button><div class="datebox"><span class="calendar">▦</span><span>Aug 12, 2026<br>08:45 AM (MST)</span></div><div class="live"><span class="dot"></span>Demo Data</div><div class="motto">Healthier People<br>Stronger Science<br>Brighter Futures</div></div></header>
+<header class="topbar">
+  <div class="headline">
+    <div><div class="app-title">em<span>Power</span><b>+</b></div><div class="app-sub">Workforce Sustainability Intelligence</div></div>
+    <div class="title-divider"></div>
+    <div><div class="division-title">Mayo Clinic Florida</div><div class="division-sub">Jacksonville · Concept demo by LifeSpan Digital Health</div></div>
+  </div>
+  <div class="top-right">
+    <button class="header-chat-btn" id="headerChatButton" type="button" aria-controls="chatWindow">✦ Ask emPower+</button>
+    <button class="demo-logout" id="demoLogout" type="button">Sign out</button>
+    <div class="datebox"><span>Demo snapshot</span> · <span>Week 13</span></div>
+    <div class="live"><span class="dot"></span>Synthetic data</div>
+  </div>
+</header>
+
 <div class="content">
 <div class="section-banner" id="sectionBanner"><div><strong id="sectionTitle"></strong><p id="sectionDescription"></p></div><button id="backOverview">Back to Executive Overview</button></div>
-<section class="alert" data-group="overview"><div class="warning">⚠</div><div class="alert-content"><div><strong>18%</strong> of Mayo Clinic employees are projected to be at elevated burnout risk within the next 90 days,<br class="alert-break"> representing approximately <span class="amount">$14.7M</span> in productivity, turnover, and quality-related operational exposure.</div><small>Primary drivers: instrumentation engineering workload &nbsp;|&nbsp; product launch pressure &nbsp;|&nbsp; manufacturing overtime &nbsp;|&nbsp; field service travel intensity &nbsp;|&nbsp; manager span-of-control</small></div><button class="outline-btn" onclick="openDetails('insights')">View AI Insights &nbsp; ✨</button></section>
-<section class="kpis" id="kpis" data-group="overview"></section>
-<section id="decisionWorkspace" class="decision-workspace" aria-label="Decision workspace"></section>
+
 <div class="dashboard-grid">
-<section class="panel span4" data-group="workforce"><div class="panel-head"><h2>Workforce Readiness Index</h2><div class="panel-controls"><button title="View index explanation" onclick="openDetails('readiness')">◌</button><button title="View details" onclick="openDetails('readiness')">↗</button></div></div><div class="readiness-body"><div class="gauge-box"><svg class="gauge" viewBox="0 0 180 153" aria-label="Workforce readiness score 89 out of 100"><defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0055e7"/><stop offset=".5" stop-color="#069db0"/><stop offset="1" stop-color="#28cf7a"/></linearGradient></defs><path d="M35 132 A76 76 0 1 1 145 132" fill="none" stroke="#e4f0f7" stroke-width="23" stroke-linecap="round"/><path d="M35 132 A76 76 0 1 1 145 132" fill="none" stroke="url(#gg)" stroke-width="23" stroke-linecap="round" pathLength="100" stroke-dasharray="89 100"/><text class="gauge-number" x="90" y="96" text-anchor="middle">89</text><text class="gauge-suffix" x="90" y="120" text-anchor="middle">/100</text></svg><div class="gauge-bottom">▲ +4</div><div class="gauge-caption">vs. last month</div></div><div class="contrib"><div class="section-mini">Key Contributors</div><div id="contributors"></div></div></div></section>
-<section class="panel span4 division-panel" data-group="division"><div class="panel-head"><h2>Readiness by Division</h2><div class="panel-controls"><button onclick="openDetails('division')" title="About division metrics">◌</button></div></div><table class="division-table"><thead><tr><th>Division</th><th>Readiness</th><th>Readiness Risk</th><th>Burnout Risk</th><th>Turnover Risk</th></tr></thead><tbody id="divisionRows"></tbody></table></section>
-<section class="panel span4" data-group="geography"><div class="panel-head geo-head"><h2>Geographic View – North America</h2><div class="panel-controls"><button onclick="openDetails('geography')">◌</button><button onclick="openDetails('geography')">⛶</button></div></div><div class="geo-tabs"><button class="selected" data-map="readiness">Workforce Readiness</button><button data-map="burnout">Burnout Risk</button></div><div class="map-wrap mayo-map"><div class="map-placeholder"><strong>Illustrative regional snapshot</strong><span>North America · Synthetic data</span></div><div class="map-badge" id="mapBadge">92</div></div><div class="geo-legend"><span><i class="legend-bullet" style="background:#25aa4a"></i>≥ 85</span><span><i class="legend-bullet" style="background:#f3a51e"></i>70 – 84</span><span><i class="legend-bullet" style="background:#ed454a"></i>&lt; 70</span></div></section>
-<section class="panel span4" data-group="instrumentation"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♙</div><div class="feature-copy"><h2>Instrumentation Division</h2><p>Workforce Sustainability &amp; Innovation</p></div></div><button class="detail-link" onclick="openDetails('instrumentation')">View Details →</button></div><div class="feature-body"><div class="metrics" id="instrumentMetrics"></div><div class="feature-image instrument-img" role="img" aria-label="Instrumentation equipment illustration"></div></div></section>
-<section class="panel span4" data-group="manufacturing"><div class="panel-head"><div class="feature-head"><div class="feature-icon">⚙</div><div class="feature-copy"><h2>Manufacturing &amp; Operations</h2><p>Operational Performance &amp; Safety</p></div></div><button class="detail-link" onclick="openDetails('manufacturing')">View Details →</button></div><div class="feature-body"><div class="metrics" id="manufacturingMetrics"></div><div class="feature-image lab-img" role="img" aria-label="Synthetic manufacturing and laboratory illustration"></div></div></section>
-<section class="panel span4" data-group="wellbeing"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♡</div><div class="feature-copy"><h2>Employee Health &amp; Wellbeing</h2><p>Population Health Snapshot</p></div></div><button class="detail-link" onclick="openDetails('wellbeing')">View Details →</button></div><div class="feature-body"><div class="metrics" id="wellbeingMetrics"></div><div style="width:49%;min-width:0"><div class="chart-caption">Wellbeing Trend (Last 6 Months)</div><div class="chart-legend"><span>Recovery</span><span>Stress</span><span>Burnout Risk</span></div><svg id="wellbeingChart" class="wellness-chart" viewBox="0 0 230 120" aria-label="Synthetic recovery and stress trend chart"></svg></div></div></section>
-<section class="panel span3" data-group="safety"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♢</div><div class="feature-copy"><h2>Safety &amp; Quality Command Center</h2><p>Leading Indicators (N.A.)</p></div></div><button class="detail-link" onclick="openDetails('safety')">View Details →</button></div><div class="mini-safety"><div><div class="mini-ring" data-value="95"></div><div class="mini-label">Safety Score<br>/100</div></div><div><div class="mini-ring blue" data-value="0.8"></div><div class="mini-label">Recordable Incident Rate<br>(per 100 FTE)</div></div><div><div class="mini-ring" data-value="94%"></div><div class="mini-label">Lab Safety<br>Compliance</div></div><div><div class="mini-ring blue" data-value="97%"></div><div class="mini-label">Quality<br>Compliance</div></div></div></section>
-<section class="panel span3" data-group="rewards"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♜</div><div class="feature-copy"><h2>Rewards &amp; Recognition</h2><p>Wellbeing Incentives &amp; Engagement</p></div></div><button class="detail-link" onclick="openDetails('rewards')">View Details →</button></div><div class="reward-main"><div class="reward-score"><div class="big">76%</div><div class="sub"><b>Incentive Participation</b><br><span class="up">(+8% vs. last quarter)</span></div><div class="reward-progress"><div></div></div></div><div class="reward-drivers"><div class="section-mini">Top Participation Drivers</div><div id="rewardDrivers"></div></div></div></section>
-<section class="panel span3" data-group="retention"><div class="panel-head"><div class="feature-head"><div class="feature-icon">♧</div><div class="feature-copy"><h2>Talent &amp; Retention</h2><p>Predictive Workforce Stability</p></div></div><button class="detail-link" onclick="openDetails('retention')">View Details →</button></div><div class="retention-body"><div><div class="donut"><div class="donut-center"><b>9%</b><small>Turnover Risk</small></div></div><div style="font-size:9px;text-align:center;margin-top:3px"><span class="up">▼ -3%</span> vs. last month</div></div><div class="factors"><div class="section-mini">Top Risk Factors</div><div id="riskFactors"></div></div></div></section>
-<section class="panel span3" data-group="financial"><div class="panel-head"><div class="feature-head"><div class="feature-icon">＄</div><div class="feature-copy"><h2>Financial Impact</h2><p>Annual Workforce Exposure</p></div></div><button class="detail-link" onclick="openDetails('financial')">View Details →</button></div><div class="fin-body"><div id="financialRows"></div><div class="fin-total"><span>Total Exposure</span><strong>$14.7M</strong></div></div></section>
-<section class="panel span12 ai-panel" data-group="insights"><div class="ai-label"><span class="brain">♧</span>AI Insights &amp;<br>Recommendations</div><div class="recommendations" id="recommendations"></div><button class="all-recs" onclick="openDetails('insights')">View All Recommendations →</button></section>
 
-<section class="pulse-section" data-group="workforce" aria-label="Synthetic workforce operating pulse">
-  <article class="pulse-card">
-    <div class="pulse-head"><span>Workforce Readiness Trend <small>· synthetic history</small></span><div class="pulse-switch" role="group" aria-label="Trend lookback"><button type="button" data-trend="30">30D</button><button type="button" data-trend="60">60D</button><button type="button" data-trend="90" class="selected">90D</button></div></div>
-    <div class="pulse-body"><svg class="pulse-chart" id="pulseTrend" viewBox="0 0 350 125" role="img" aria-label="Synthetic readiness and workload trend"></svg><div class="pulse-foot"><span><span style="color:#07a86a">●</span> Readiness index</span><span><span style="color:#ed9d29">●</span> Workload sustainability</span><span id="pulseSummary">Readiness +4 pts · 90 days</span></div></div>
-  </article>
-  <article class="pulse-card">
-    <div class="pulse-head"><span>Team Health Signals</span><small>Latest simulated snapshot</small></div>
-    <div class="pulse-body" id="teamSignals"></div>
-  </article>
-  <article class="pulse-card">
-    <div class="pulse-head"><span>Recent Workforce Pulse</span><small>Synthetic activity log</small></div>
-    <div class="pulse-body" id="pulseActivity"></div>
-  </article>
+<section class="scope-banner span12" id="scopeBanner" data-sections="overview"></section>
+
+<section class="span12" data-sections="overview" aria-label="Leadership questions"><div class="questions" id="questions"></div></section>
+
+<section class="span12" data-sections="overview wellness"><div class="kpis" id="kpis"></div></section>
+
+<section class="panel span4" data-sections="overview wellness">
+  <div class="panel-head"><h2>Workforce Sustainability Index</h2><div class="panel-controls"><button type="button" onclick="openDetails('index')">How it's built</button></div></div>
+  <div class="readiness-body">
+    <div class="gauge-box">
+      <svg class="gauge" viewBox="0 0 180 153" role="img" aria-label="Workforce Sustainability Index"><defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0055e7"/><stop offset=".5" stop-color="#069db0"/><stop offset="1" stop-color="#28cf7a"/></linearGradient></defs><path d="M35 132 A76 76 0 1 1 145 132" fill="none" stroke="#e4f0f7" stroke-width="23" stroke-linecap="round"/><path id="gaugeArc" d="M35 132 A76 76 0 1 1 145 132" fill="none" stroke="url(#gg)" stroke-width="23" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text class="gauge-number" id="gaugeNumber" x="90" y="96" text-anchor="middle"></text><text class="gauge-suffix" x="90" y="120" text-anchor="middle">/100</text></svg>
+      <div class="gauge-bottom" id="gaugeDelta"></div><div class="gauge-caption">vs. baseline</div>
+    </div>
+    <div class="contrib"><div class="section-mini">Category health scores</div><div id="contributors"></div></div>
+  </div>
 </section>
-</div></div>
-<footer class="footer"><strong>emPower+ @Mayo Clinic &nbsp;|&nbsp; Mayo Clinic</strong><span class="demo-tag">SYNTHETIC DATA · DEMONSTRATION ONLY</span><span>LifeSpan Digital Health &nbsp;|&nbsp; Concept Demo</span></footer>
-</div></div>
-<div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><h2 id="modalTitle"></h2><button class="modal-close" id="modalClose" aria-label="Close details">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
-<script src="dashboard.js"></script>
 
-<script src="entry.js"></script>
+<section class="panel span8 heatmap-panel" data-sections="overview divisions">
+  <div class="panel-head"><h2>Risk by division and category</h2><div class="panel-controls"><label class="inline-select"><span>Population</span><select data-population aria-label="Population"></select></label><button type="button" onclick="openDetails('heatmap')">How to read</button></div></div>
+  <div class="table-scroll" id="heatmap"></div>
+  <p class="panel-note" id="heatmapNote"></p>
+</section>
 
-<!-- OpenAI-connected demo assistant; the dashboard data remains synthetic. -->
+<section class="panel span12 division-panel" data-sections="divisions">
+  <div class="panel-head"><h2>Workforce groups by priority</h2><div class="panel-controls"><label class="inline-select"><span>Population</span><select data-population aria-label="Population"></select></label><button type="button" class="outline-btn small" data-export>Export summary CSV</button></div></div>
+  <div class="table-scroll"><table class="division-table"><thead><tr><th>Division</th><th>Priority</th><th>Pilot</th><th>Staff (modeled)</th><th>Index</th><th>Status</th><th>Highest-concern category</th></tr></thead><tbody id="divisionRows"></tbody></table></div>
+  <p class="panel-note" id="scopeNote"></p>
+  <p class="panel-note fine">These are proposed measurement groups, not Mayo Clinic's formal reporting divisions. Priority ratings are proposed for the emPower+ assessment, not published Mayo Clinic risk rankings.</p>
+</section>
+
+<section class="panel span12" data-sections="divisions">
+  <div class="panel-head"><h2>Population by role</h2><small>Synthetic, organization-wide</small></div>
+  <div class="role-grid" id="roleTables"></div>
+</section>
+
+<section class="panel span4" data-sections="pressure divisions">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">✚</div><div class="feature-copy"><h2>Emergency Medicine</h2><p>Critical priority · Pilot group</p></div></div><button class="detail-link" type="button" onclick="divisionModal('Emergency Medicine')">View details →</button></div>
+  <div class="feature-body"><div class="metrics" id="edMetrics"></div></div>
+</section>
+<section class="panel span4" data-sections="pressure divisions">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">♥</div><div class="feature-copy"><h2>Nursing Services</h2><p>Critical priority · Pilot group</p></div></div><button class="detail-link" type="button" onclick="divisionModal('Nursing Services')">View details →</button></div>
+  <div class="feature-body"><div class="metrics" id="nursingMetrics"></div></div>
+</section>
+<section class="panel span4" data-sections="pressure wellness divisions">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">◉</div><div class="feature-copy"><h2>Intensive Care / Critical Care</h2><p>Critical priority · Pilot group</p></div></div><button class="detail-link" type="button" onclick="divisionModal('Intensive Care / Critical Care')">View details →</button></div>
+  <div class="feature-body"><div class="metrics" id="icuMetrics"></div></div>
+</section>
+
+<section class="panel span6 wellness-panel" data-sections="wellness">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">♡</div><div class="feature-copy"><h2>Workforce Wellness</h2><p>Voluntary, confidential assessment</p></div></div></div>
+  <div class="feature-body"><div class="metrics" id="wellnessMetrics"></div></div>
+</section>
+
+<section class="pulse-card span8 trend-card" data-sections="overview wellness retention pressure">
+  <div class="pulse-head"><span>Sustainability trend</span><div class="pulse-switch" role="group" aria-label="Trend lookback"><button type="button" data-trend="30">30D</button><button type="button" data-trend="60">60D</button><button type="button" data-trend="90" class="selected">90D</button></div></div>
+  <div class="pulse-body"><svg class="pulse-chart" id="pulseTrend" viewBox="0 0 350 125" role="img"></svg><div class="pulse-foot"><span><span style="color:#1f8a5b">●</span> Workforce Sustainability Index</span><span><span style="color:#d08a1c">●</span> Operational Pressure concern</span><span id="pulseSummary"></span></div></div>
+</section>
+<section class="pulse-card span4 activity-card" data-sections="overview actions">
+  <div class="pulse-head"><span>Recent workforce pulse</span><small>Synthetic activity log</small></div>
+  <div class="pulse-body" id="pulseActivity"></div>
+</section>
+
+<section class="panel span6" data-sections="retention">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">♧</div><div class="feature-copy"><h2>Sustainability & Retention</h2><p>Risk indicators, not predictions</p></div></div></div>
+  <div class="retention-body"><div><div class="donut" id="retentionDonut"><div class="donut-center"><b id="donutValue"></b><small>Turnover intention</small></div></div></div><div class="metrics" id="retentionRows"></div></div>
+</section>
+<section class="panel span6" data-sections="retention">
+  <div class="panel-head"><h2>Reasons staff consider leaving</h2><small>% of respondents</small></div>
+  <div class="factors-body" id="retentionFactors"></div>
+</section>
+
+<section class="panel span6" data-sections="org">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">◇</div><div class="feature-copy"><h2>Organizational Health</h2><p>Favorable responses</p></div></div></div>
+  <div class="mini-safety" id="orgRings"></div>
+</section>
+<section class="panel span6" data-sections="org">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">☼</div><div class="feature-copy"><h2>Workforce Engagement</h2><p>Participation and support</p></div></div></div>
+  <div class="reward-main"><div class="metrics" id="engagementRows"></div><div class="reward-drivers"><div class="section-mini">Intervention participation</div><div id="engagementDrivers"></div></div></div>
+</section>
+<section class="panel span12 complement" data-sections="org overview">
+  <div class="complement-body"><span class="complement-icon">✦</span><div><strong>Complementing existing well-being programs</strong><p>Mayo Clinic in Florida was recognized as a Blue Zones Approved Worksite in June 2025. emPower+ would add measurable intelligence on workforce risk, engagement, retention and sustainability.</p></div><button class="outline-btn" type="button" onclick="openDetails('bluezones')">Learn more</button></div>
+</section>
+
+<section class="panel span5" data-sections="financial overview">
+  <div class="panel-head"><div class="feature-head"><div class="feature-icon">＄</div><div class="feature-copy"><h2>Financial Impact</h2><p>Modeled annual exposure · example</p></div></div><button class="detail-link" type="button" onclick="openDetails('financial')">View details →</button></div>
+  <div class="fin-body"><div id="financialRows"></div><div class="fin-total"><span>Total modeled exposure</span><strong id="financialTotal"></strong></div><p class="panel-note fine">Example for discussion, not Mayo Clinic financial data.</p></div>
+</section>
+<section class="panel span7" data-sections="financial" id="scenarioCard">
+  <div class="panel-head"><h2>Intervention scenario simulator</h2><small>Proportional reductions, not forecasts</small></div>
+  <div class="panel-pad"><div id="scenarioInputs"></div><div id="scenarioResults" class="scenario-results" aria-live="polite"></div><button class="outline-btn" type="button" id="resetScenario">Reset scenario</button></div>
+</section>
+
+<section class="panel span12 ai-panel" data-sections="overview actions">
+  <div class="ai-label"><span class="brain">✦</span><span>Illustrative recommendations</span></div>
+  <div class="recommendations" id="recommendations"></div>
+  <button class="all-recs" type="button" onclick="openDetails('insights')">View all →</button>
+</section>
+<section class="panel span12" data-sections="actions">
+  <div class="panel-head"><h2>Leadership action tracker</h2><small>Saved in this browser only · do not enter real employee details</small></div>
+  <div class="panel-pad action-list" id="actionList"></div>
+</section>
+
+<section class="panel span12" data-sections="pilot">
+  <div class="panel-head"><h2>Proposed initial pilot</h2><small>Five workforce groups</small></div>
+  <div class="panel-pad">
+    <div class="pilot-grid" id="pilotGroups"></div>
+    <p class="panel-note">Four clinical groups plus a nonclinical comparison population give a broader view than a physician-only or resident-only pilot.</p>
+    <ol class="timeline">
+      <li class="done"><b>Days 1–30</b><span>Establish baseline</span><small>Voluntary, confidential assessment and HR, scheduling and timekeeping extracts</small></li>
+      <li class="done"><b>Monthly</b><span>Monitor change</span><small>Pulse surveys and operational indicators reviewed with division leaders</small></li>
+      <li class="current"><b>Day 90</b><span>Evaluate early trends</span><small>Leadership review and decision on expansion to all 10 groups</small></li>
+    </ol>
+    <p class="panel-note fine">Proposed pilot milestones, not Mayo Clinic requirements. This demo shows the illustrative Day 90 view.</p>
+  </div>
+</section>
+
+<section class="panel span6" data-sections="methods">
+  <div class="panel-head"><h2>Three reporting levels</h2></div>
+  <div class="panel-pad levels">
+    <div class="level"><span class="level-num">1</span><div><strong>Individual workforce wellness</strong><p>Voluntary, confidential assessment: burnout and emotional exhaustion, perceived stress, psychological well-being, work-life balance, resilience, job satisfaction, intention to remain. Never shown to leadership individually.</p></div></div>
+    <div class="level"><span class="level-num">2</span><div><strong>Divisional workforce intelligence</strong><p>Aggregated assessment results combined with turnover, absenteeism, overtime, staffing shortages, vacancy rates, engagement and retention trends.</p></div></div>
+    <div class="level"><span class="level-num">3</span><div><strong>Enterprise workforce sustainability</strong><p>Risk distribution by division, well-being over time, retention-risk indicators, organizational stress patterns, intervention participation and sustainability trends.</p></div></div>
+  </div>
+</section>
+<section class="panel span6 privacy-panel" data-sections="methods pilot">
+  <div class="panel-head"><h2>Privacy and method</h2></div>
+  <div class="panel-pad">
+    <ul class="checklist">
+      <li>Participation is voluntary and confidential.</li>
+      <li>Results are reported only for groups of 10 or more; smaller groups are suppressed.</li>
+      <li>Residents and fellows are analyzed separately from other clinicians.</li>
+      <li>Survey items draw on the CDC/NIOSH Worker Well-Being Questionnaire (WellBQ).</li>
+      <li>Indicators show risk, not validated predictions, until emPower+ has accumulated sufficient evidence.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul class="sources">
+      <li><a href="https://newsnetwork.mayoclinic.org/discussion/mayo-clinic-in-florida-marks-40-years-of-transforming-care-and-shaping-the-future/" target="_blank" rel="noopener">Mayo Clinic News Network: Mayo Clinic in Florida marks 40 years</a> (staff and specialty counts)</li>
+      <li><a href="https://newsnetwork.mayoclinic.org/discussion/mayo-clinic-in-florida-recognized-as-a-blue-zones-approved-worksite/" target="_blank" rel="noopener">Mayo Clinic News Network: Blue Zones Approved Worksite, June 2025</a></li>
+      <li><a href="https://www.cdc.gov/niosh/twh/php/wellbq/" target="_blank" rel="noopener">CDC/NIOSH Worker Well-Being Questionnaire (WellBQ)</a></li>
+    </ul>
+  </div>
+</section>
+<section class="panel span12" data-sections="methods pilot">
+  <div class="panel-head"><h2>Workforce Risk & Wellness Metrics Matrix</h2><small>Preview · proposed</small></div>
+  <div class="table-scroll"><table class="matrix">
+    <thead><tr><th>Category</th><th>Data elements</th><th>Collection source</th><th>Frequency</th><th>Executive indicator</th></tr></thead>
+    <tbody>
+      <tr><td>Workforce Wellness</td><td>Emotional exhaustion, perceived stress, psychological well-being, resilience</td><td>Confidential assessment (WellBQ-based)</td><td>Baseline, monthly pulse, Day 90</td><td>Wellness concern index</td></tr>
+      <tr><td>Workforce Risk</td><td>Burnout symptoms, fatigue, workload strain, turnover intention</td><td>Confidential assessment</td><td>Monthly pulse</td><td>Share of staff with elevated risk indicators</td></tr>
+      <tr><td>Workforce Sustainability</td><td>Turnover, absenteeism, job satisfaction, vacancy</td><td>HR information system (aggregated)</td><td>Monthly</td><td>Retention and stability trend</td></tr>
+      <tr><td>Organizational Health</td><td>Psychological safety, leadership support, trust, team cohesion</td><td>Confidential assessment</td><td>Baseline and quarterly</td><td>Organizational health score</td></tr>
+      <tr><td>Operational Pressure</td><td>Overtime hours, staffing adequacy, schedule changes</td><td>Timekeeping and scheduling systems</td><td>Each pay period</td><td>Operational pressure index</td></tr>
+      <tr><td>Workforce Engagement</td><td>Assessment and intervention participation, learning engagement, perceived support</td><td>Well-being and learning platforms</td><td>Monthly</td><td>Participation rate</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
+</div>
+<footer class="footer"><strong>emPower+ · LifeSpan Digital Health</strong><span class="demo-tag">SYNTHETIC DATA · CONCEPT DEMONSTRATION</span><span>Prepared for Mayo Clinic Florida · Not a Mayo Clinic product</span></footer>
+</div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><h2 id="modalTitle"></h2><button class="modal-close" id="modalClose" type="button" aria-label="Close details">×</button></div><div class="modal-content" id="modalContent"></div></div></div>
+
 <button class="chat-launcher" id="chatLauncher" type="button" aria-expanded="false" aria-controls="chatWindow"><span aria-hidden="true">✦</span> Ask emPower+</button>
 <section class="chat-window" id="chatWindow" role="dialog" aria-label="emPower+ demo assistant" aria-modal="false">
   <div class="chat-top"><span class="chat-avatar" aria-hidden="true">✦</span><div class="chat-top-info"><strong>emPower+ Assistant</strong><small>Workforce insights · Synthetic demo</small></div><button class="chat-close" id="chatClose" type="button" aria-label="Close assistant">×</button></div>
-  <div class="chat-feed" id="chatFeed" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div class="chat-feed" id="chatFeed" role="log" aria-live="polite"></div>
   <div class="chat-chips" id="chatChips" aria-label="Suggested questions"></div>
-  <form class="chat-form" id="chatForm"><input class="chat-input" id="chatInput" aria-label="Ask a dashboard question" placeholder="Ask about readiness, risks, costs..." maxlength="350" autocomplete="off"><button class="chat-send" type="submit">Send</button></form>
+  <form class="chat-form" id="chatForm"><input class="chat-input" id="chatInput" aria-label="Ask a dashboard question" placeholder="Ask about risk, well-being, the pilot..." maxlength="350" autocomplete="off"><button class="chat-send" type="submit">Send</button></form>
   <div class="chat-disclaimer">Synthetic data only · Do not enter employee information</div>
 </section>
 
+<script src="dashboard.js"></script>
+<script src="entry.js"></script>
 <script src="config.js"></script>
 <script src="analytics.js"></script>
 <script src="assistant.js"></script>
