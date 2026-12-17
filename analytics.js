@@ -74,6 +74,7 @@ function context(){return {synthetic:true,site:'Mayo Clinic Florida (illustrativ
   divisions:DIVISIONS.map(d=>{const v=divisionView(d,population);return {name:v.name,priority:v.priority,pilot:v.pilot,n:v.n,suppressed:v.suppressed,notApplicable:v.na,concern:v.na||v.suppressed?null:v.concern,index:v.na||v.suppressed?null:v.index}}),
   organization:{index:orgIndex(population),concern:orgConcern(population)},financial,scenario:{reductions:[...reductions],cost,grossSavings:savings(),netSavings:savings()-cost},recommendations:recs,actions};}
 
-window.demoAnalytics={context,setPopulation,get population(){return population},savings,cost:()=>cost,total};
+function setScenario(map,newCost){reductions.fill(0);Object.entries(map).forEach(([i,v])=>reductions[+i]=Math.max(0,Math.min(50,v)));document.querySelectorAll('[data-reduction]').forEach(i=>i.value=reductions[+i.dataset.reduction]);cost=Math.max(0,Math.min(100,newCost||0));el('interventionCost').value=cost;updateScenario()}
+window.demoAnalytics={context,setScenario,setPopulation,get population(){return population},savings,cost:()=>cost,total};
 setPopulation('all');updateScenario();
 })();
